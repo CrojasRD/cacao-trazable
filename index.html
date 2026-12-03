@@ -8,6 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/lz-string/1.5.0/lz-string.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <style>
 /* Colores de marca MA&CAO: café #5F3712 y amarillo #FFDD18 */
 :root{
@@ -120,6 +122,12 @@ a{color:var(--cacao-2)}
 }
 .clave{background:var(--bg);border:1px dashed var(--line);border-radius:12px;padding:18px;display:grid;gap:10px}
 .clave input{max-width:280px}
+.grado{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:600;color:#fff;white-space:nowrap}
+.gA{background:#3f6b3a}.gB{background:#9a6700}.gC{background:#b3261e}.gN{background:#7a6a5a}
+#vVentas table,#mapaTabla table{min-width:760px}
+#vVentas td,#vVentas th{white-space:nowrap}
+#mapa{height:460px;border-radius:12px;border:1px solid var(--line);z-index:0}
+@media (max-width:560px){#mapa{height:360px}}
 footer{color:var(--muted);font-size:12px;text-align:center;padding:20px 16px}
 @media (prefers-reduced-motion:no-preference){.blk{animation:in .35s ease both}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
 @media print{nav,.noprint{display:none!important}body{background:#fff}}
@@ -138,7 +146,17 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:20px 16px}
       <button data-v="lotes" aria-pressed="true">Lotes</button>
       <button data-v="registrar" aria-pressed="false">Registrar etapa</button>
       <button data-v="ver" aria-pressed="false">Trazabilidad y QR</button>
+      <button data-v="mapa" aria-pressed="false">Mapa de fincas</button>
+      <button data-v="compras" aria-pressed="false">Precios y ofertas</button>
       <button data-v="como" aria-pressed="false">¿Cómo funciona?</button>
+      <button data-v="portal" aria-pressed="false">Portal del productor</button>
+    </nav>
+    <nav class="noprint hidden" id="navProd">
+      <button data-v="p-precio" aria-pressed="false">Precio del día</button>
+      <button data-v="p-vender" aria-pressed="false">Vender cacao</button>
+      <button data-v="p-cultivos" aria-pressed="false">Mis cultivos</button>
+      <button data-v="p-ventas" aria-pressed="false">Mis ventas</button>
+      <button data-v="salir" aria-pressed="false">Salir</button>
     </nav>
   </div>
 </header>
@@ -255,6 +273,96 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:20px 16px}
     </div>
   </section>
 
+  <!-- MAPA DE FINCAS -->
+  <section id="v-mapa" class="hidden">
+    <div class="card">
+      <h2>Mapa de fincas proveedoras</h2>
+      <p class="sub" style="margin-top:-6px">Cada punto es una finca que vende a MA&amp;CAO, con el color de la calidad de su último lote. Los puntos pequeños son otras parcelas que registró el productor.</p>
+      <div id="mapaResumen" class="row" style="margin:12px 0"></div>
+      <div id="mapa" role="region" aria-label="Mapa de fincas proveedoras"></div>
+      <div id="mapaSin" style="margin-top:14px"></div>
+    </div>
+    <div class="card"><h2>Fincas y calidad</h2><div class="tabla" id="mapaTabla"></div></div>
+  </section>
+
+  <!-- PRECIOS Y OFERTAS (EMPRESA) -->
+  <section id="v-compras" class="hidden">
+    <div class="card">
+      <h2>Precios del día</h2>
+      <p class="sub" style="margin-top:-6px">Precio de compra por kilo de cacao seco según variedad y calidad. Al publicarlos, los productores los ven en su portal.</p>
+      <div id="preciosEdit"></div>
+      <div class="row" style="margin-top:10px"><button class="btn" id="btnPrecios" type="button">Publicar precios de hoy</button><span class="chip" id="precMsg"></span></div>
+    </div>
+    <div class="card">
+      <h2>Ofertas de venta de los productores</h2>
+      <p class="sub" style="margin-top:-6px">Al aceptar una oferta se cierra la venta, se asigna la guía de compra y se abre el lote en la cadena.</p>
+      <div class="lotes" id="ofertasLista"></div>
+    </div>
+  </section>
+
+  <!-- PORTAL DEL PRODUCTOR -->
+  <section id="v-portal" class="hidden">
+    <div class="card" style="max-width:560px">
+      <h2>Portal del productor</h2>
+      <p class="sub" style="margin-top:-6px">Para los proveedores de MA&amp;CAO: precio del día, venta de lotes, manejo de cultivos y sus ventas.</p>
+      <div style="margin-top:12px"><label for="pSel">Tu finca</label><select id="pSel"></select></div>
+      <div style="margin-top:12px"><label for="pClave">Clave del productor</label><input id="pClave" type="password" autocomplete="off"></div>
+      <div class="row" style="margin-top:14px"><button class="btn" id="btnEntrar" type="button">Entrar</button><span class="meta" id="pMsg"></span></div>
+      <p class="meta" style="margin-top:12px">Demostración: todas las fincas entran con la clave del productor configurada en la pestaña Lotes.</p>
+    </div>
+  </section>
+  <section id="v-p-precio" class="hidden">
+    <div class="card"><h2>Precio del día</h2><div id="ppPrecios"></div></div>
+    <div class="card"><h2>Tu calidad</h2><div id="ppCalidad"></div>
+      <h3 class="h3">Cómo se califica</h3>
+      <p class="meta">Puntaje de 100: prueba de corte hasta 40, humedad hasta 25, fermentación hasta 15, parcela geolocalizada 10 y certificación 10. A Premium desde 85 · B Estándar desde 70 · C Básico por debajo de 70.</p>
+    </div>
+  </section>
+  <section id="v-p-vender" class="hidden">
+    <div class="card">
+      <h2>Ofrecer un lote de cacao</h2>
+      <div class="grid">
+        <div><label for="vVariedad">Variedad</label><select id="vVariedad"></select></div>
+        <div><label for="vKg">Kilos de cacao seco</label><input id="vKg" type="number" min="1" placeholder="500"></div>
+        <div><label for="vHum">Humedad estimada (%)</label><input id="vHum" type="number" step="0.1" placeholder="7"></div>
+        <div><label for="vCorte">Prueba de corte estimada (%)</label><input id="vCorte" type="number" placeholder="80"></div>
+        <div><label for="vEntrega">Fecha de entrega en bodega</label><input id="vEntrega" type="date"></div>
+      </div>
+      <p id="vEstimado" style="margin:14px 0 0"></p>
+      <div class="row" style="margin-top:12px"><button class="btn" id="btnOferta" type="button">Enviar oferta a MA&amp;CAO</button><span class="chip" id="vMsg"></span></div>
+    </div>
+    <div class="card"><h2>Mis ofertas</h2><div class="lotes" id="vMias"></div></div>
+  </section>
+  <section id="v-p-cultivos" class="hidden">
+    <div class="card">
+      <h2>Mis parcelas</h2>
+      <div class="lotes" id="cParcelas"></div>
+      <h3 class="h3">Agregar parcela</h3>
+      <div class="grid">
+        <div><label for="cNombre">Nombre</label><input id="cNombre" placeholder="Lote del río"></div>
+        <div><label for="cHa">Hectáreas</label><input id="cHa" type="number" step="0.1"></div>
+        <div><label for="cVar">Variedad</label><input id="cVar" placeholder="Nacional fino de aroma"></div>
+        <div><label for="cAnio">Año de siembra</label><input id="cAnio" type="number" placeholder="2018"></div>
+        <div><label for="cCoord">Coordenadas GPS</label><input id="cCoord" placeholder="-1.552, -79.751"></div>
+      </div>
+      <div class="row" style="margin-top:12px"><button class="btn ghost" id="btnUbicacion" type="button">Usar mi ubicación</button><button class="btn" id="btnParcela" type="button">Agregar parcela</button><span class="chip" id="cMsg"></span></div>
+    </div>
+    <div class="card">
+      <h2>Labores del cultivo</h2>
+      <div class="grid">
+        <div><label for="lFecha">Fecha</label><input id="lFecha" type="date"></div>
+        <div><label for="lParcela">Parcela</label><select id="lParcela"></select></div>
+        <div><label for="lTipo">Labor</label><select id="lTipo"></select></div>
+        <div><label for="lNota">Detalle</label><input id="lNota" placeholder="Qué se hizo"></div>
+      </div>
+      <div class="row" style="margin-top:12px"><button class="btn" id="btnLabor" type="button">Registrar labor</button></div>
+      <div class="tabla" id="cLabores" style="margin-top:14px"></div>
+    </div>
+  </section>
+  <section id="v-p-ventas" class="hidden">
+    <div class="card"><h2>Mis ventas</h2><div class="tabla" id="vVentas"></div></div>
+  </section>
+
   <!-- COMO -->
   <section id="v-como" class="hidden">
     <div class="card">
@@ -263,7 +371,8 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:20px 16px}
       <p><b>2. Los bloques se encadenan.</b> Cada bloque guarda la huella (hash SHA-256) del bloque anterior y calcula la suya. Si alguien cambia un dato, por ejemplo el origen o los kilos, la huella deja de coincidir y la cadena aparece como <i>alterada</i>.</p>
       <p><b>3. El QR lleva la cadena.</b> El código QR contiene el lote completo comprimido. Quien lo escanea (comprador, importador, consumidor) ve el recorrido y la verificación, sin necesitar cuenta ni servidor.</p>
       <p><b>4. Cada actor ve lo que necesita.</b> Al escanear el QR de un saco se elige quién verifica: el <i>comprador o importador</i> ve origen, calidad y ruta; la <i>entidad de control</i> (Agrocalidad, SENAE, autoridades de la UE) ve verificaciones automáticas de integridad, fechas, geolocalización, humedad, balance de kilos y documentos; el <i>productor</i> ve a quién vendió, a qué precio y a dónde llegó su cacao. Estas dos últimas vistas piden clave, porque el precio pagado viaja cifrado en el QR.</p>
-      <p><b>5. Alcance.</b> Esta es una demostración académica: la cadena se verifica, pero los datos viven en el navegador de quien los registra. En producción se publicarían las huellas en una blockchain pública (por ejemplo Polygon o Ethereum) o en una red permisionada (Hyperledger Fabric) para que nadie pueda reescribirlas.</p>
+      <p><b>5. Calidad, mapa y productores.</b> Cada lote recibe una calificación A, B o C con un puntaje de 100 (prueba de corte, humedad, fermentación, geolocalización y certificación). El mapa muestra las fincas proveedoras con su calidad. En el portal del productor, cada finca ve el precio del día, ofrece sus lotes, lleva el registro de sus parcelas y labores, y consulta sus ventas.</p>
+      <p><b>6. Alcance.</b> Esta es una demostración académica: la cadena se verifica, pero los datos viven en el navegador de quien los registra. En producción se publicarían las huellas en una blockchain pública (por ejemplo Polygon o Ethereum) o en una red permisionada (Hyperledger Fabric) para que nadie pueda reescribirlas.</p>
     </div>
   </section>
 </main>
@@ -431,8 +540,12 @@ const hoy = ()=> new Date().toISOString().slice(0,10);
 
 // ---------- Navegación ----------
 function ir(v){
-  document.querySelectorAll("#nav button").forEach(b=>b.setAttribute("aria-pressed", b.dataset.v===v));
-  ["lotes","registrar","ver","como"].forEach(x=>$("v-"+x).classList.toggle("hidden", x!==v));
+  document.querySelectorAll("#nav button, #navProd button").forEach(b=>b.setAttribute("aria-pressed", b.dataset.v===v));
+  document.querySelectorAll("main > section").forEach(s=>s.classList.toggle("hidden", s.id!=="v-"+v));
+  if(v==="mapa") pintarMapa();
+  if(v==="compras") pintarCompras();
+  if(v==="portal") opcionesProductores();
+  if(v.startsWith("p-")) pintarPortal(v);
   if(v==="lotes") pintarLotes();
   if(v==="registrar") prepRegistrar();
   if(v==="ver") pintarVer();
@@ -444,7 +557,7 @@ function pintarLotes(){
   const ls = Object.values(db.lotes).sort((a,b)=>a.codigo.localeCompare(b.codigo));
   $("listaLotes").innerHTML = ls.length ? ls.map(l=>`
     <div class="lote">
-      <div><b>${esc(l.codigo)}</b> <span class="chip">${esc(l.variedad)}</span> <span class="chip">${esc(l.kg)} kg</span>
+      <div><b>${esc(l.codigo)}</b> <span class="chip">${esc(l.variedad)}</span> <span class="chip">${esc(l.kg)} kg</span> ${chipGrado(calificar(l))}
       <div class="sub" style="font-size:13px">${l.cadena.length} de ${ETAPAS.length} etapas · última: ${l.cadena.length? esc(etapa(l.cadena.at(-1).etapa).nombre):"ninguna"}</div></div>
       <div class="row"><button class="btn ghost" data-reg="${esc(l.codigo)}">Registrar etapa</button><button class="btn" data-ver="${esc(l.codigo)}">Ver y QR</button></div>
     </div>`).join("") : `<p class="sub">Aún no hay lotes. Crea uno o carga el ejemplo.</p>`;
@@ -497,7 +610,7 @@ const EJEMPLOS = [
   {n:"008", finca:"Finca Santa Rosa", lugar:"Vinces, Los Ríos", coord:"", alt:"25", ha:"6", variedad:"Nacional fino de aroma (Arriba)", baba:1500, destino:"Hamburgo, Alemania", llega:"Hamburgo", etapas:8, base:"2026-05-02"},
   {n:"009", finca:"Finca El Porvenir", lugar:"Milagro, Guayas", coord:"-2.134, -79.594", alt:"12", ha:"6", variedad:"Nacional fino de aroma", baba:1600, certif:"Rainforest Alliance", destino:"Ámsterdam, Países Bajos", llega:"Ámsterdam", etapas:6, base:"2026-09-10"},
   {n:"010", finca:"Finca La Florida", lugar:"Portoviejo, Manabí", coord:"-1.054, -80.454", alt:"40", ha:"5", variedad:"Nacional fino de aroma (Arriba)", baba:1100, certif:"Comercio justo", destino:"Amberes, Bélgica", llega:"Amberes", etapas:5, base:"2026-10-01"},
-  {n:"011", finca:"Finca Bellavista", lugar:"Balao, Guayas", coord:"-2.912, -79.812", alt:"20", ha:"15", variedad:"CCN-51", baba:4000, destino:"Houston, Estados Unidos", llega:"Houston", etapas:8, base:"2026-05-25"},
+  {n:"011", finca:"Finca Bellavista", lugar:"Balao, Guayas", coord:"-2.912, -79.812", alt:"20", ha:"15", variedad:"CCN-51", baba:4000, destino:"Houston, Estados Unidos", llega:"Houston", etapas:8, base:"2026-05-25", humedad:"7.6", corte:62, nota:"Grano con moho por secado incompleto"},
   {n:"012", finca:"Finca El Cisne", lugar:"Valencia, Los Ríos", coord:"-0.952, -79.353", alt:"110", ha:"6", variedad:"Nacional fino de aroma", baba:1400, certif:"Orgánico (UE)", destino:"Rotterdam, Países Bajos", llega:"Rotterdam", etapas:2, base:"2026-10-22"},
   {n:"013", finca:"Finca Primavera", lugar:"Pichincha, Manabí", coord:"-1.040, -79.817", alt:"95", ha:"7", variedad:"Nacional fino de aroma", baba:1300, destino:"Rotterdam, Países Bajos", llega:"Rotterdam", etapas:8, base:"2026-06-15", fechaMal:true}
 ];
@@ -512,7 +625,7 @@ async function crearEjemplo(e){
   const seco = Math.round(e.baba*0.37), planta = seco-10, recibido = planta - (e.perdida||2);
   const sacos = Math.max(1, Math.round(planta/69));
   const precio = (ccn ? 2.75 : 3.15).toFixed(2);
-  const corte = ccn ? 74 : 80 + (parseInt(e.n)%5);
+  const corte = e.corte || (ccn ? 74 : 80 + (parseInt(e.n)%5));
   const canton = e.lugar.split(",").slice(-2).join(",").trim();
   const puerto = e.puerto || "Guayaquil";
   const imp = `Importadora de ${e.llega} (ejemplo)`;
@@ -533,7 +646,7 @@ async function crearEjemplo(e){
   ].slice(0, e.etapas);
   for(const [et,fecha,actor,lugar,datos,obs] of pasos) await agregarBloque(l,{etapa:et,fecha,actor,doc:"",lugar,datos,obs});
 }
-const VERSION_EJEMPLOS = 3;
+const VERSION_EJEMPLOS = 4;
 async function cargarEjemplos(){
   if(db.ejemplosVer !== VERSION_EJEMPLOS){
     for(let k=1;k<=14;k++) delete db.lotes["MAC-EC-2026-"+String(k).padStart(3,"0")];
@@ -739,7 +852,7 @@ $("roles").addEventListener("click", e=>{
 function vistaComprador(l,B,d){
   const cu=B("cultivo")||{}, c=d("cultivo"), fe=d("fermentacion"), se=d("secado"), co=d("compra"), ex=B("exportacion")||{}, exd=d("exportacion"), ll=d("llegada");
   const ruta=[cu.lugar, B("compra")?.lugar, exd.puerto&&("Puerto de "+exd.puerto), exd.destino].filter(Boolean);
-  return `<h3 class="h3">Origen</h3>` + kv([["Finca",esc(c.finca)],["Código de productor",esc(c.codProd)],["Ubicación",esc(cu.lugar)],["Coordenadas de la parcela",c.coord&&mapa(c.coord)],["Altitud",c.altitud&&esc(c.altitud)+" msnm"],["Superficie",c.hectareas&&esc(c.hectareas)+" ha"],["Certificaciones",esc(c.certif)]])
+  return `<h3 class="h3">Calificación de calidad</h3>` + bloqueCalidad(calificar(l)) + `<h3 class="h3">Origen</h3>` + kv([["Finca",esc(c.finca)],["Código de productor",esc(c.codProd)],["Ubicación",esc(cu.lugar)],["Coordenadas de la parcela",c.coord&&mapa(c.coord)],["Altitud",c.altitud&&esc(c.altitud)+" msnm"],["Superficie",c.hectareas&&esc(c.hectareas)+" ha"],["Certificaciones",esc(c.certif)]])
     + `<h3 class="h3">Calidad</h3>` + kv([["Variedad",esc(l.variedad)],["Fermentación",fe.dias&&esc(fe.dias)+" días"],["Secado",se.metodo&&esc(se.metodo)],["Humedad final",se.humedad&&esc(se.humedad)+" %"],["Prueba de corte",esc(co.calidad)]])
     + `<h3 class="h3">Ruta</h3><div class="ruta">${ruta.map(x=>`<span class="p">${esc(x)}</span>`).join('<span aria-hidden="true">→</span>')}</div>`
     + `<h3 class="h3">Exportación</h3>` + kv([["Exportador",esc(ex.actor)],["Fecha de embarque",esc(ex.fecha)],["Kg exportados",exd.kg&&esc(exd.kg)+" kg"],["Sacos",esc(exd.sacos)],["Contenedor",esc(exd.contenedor)],["Precinto",esc(exd.precinto)],["DAE",esc(exd.dex)]])
@@ -771,6 +884,8 @@ function vistaControl(l,ok,B,d){
     const pa = modoPublico ? privAbierto[bc.i] : {ok:true, priv:bc.privado};
     add(pa?.ok?"ok":"ko","Pago al productor", pa?.ok ? `Precio sellado y verificado: ${pa.priv.precio}.` : "El precio descifrado no coincide con su sello.");
   }
+  { const q = calificar(l);
+    add(q ? (q.grado==="C" ? "warn" : "ok") : "warn", "Calificación de calidad", q ? `${q.grado} · ${q.nombre} (${q.total}/100)` : "Sin datos suficientes para calificar el lote."); }
   const cv = contenedorValido(ex.contenedor);
   const docsOk = ex.dex && ex.contenedor && ex.precinto && cv!==false;
   add(docsOk?"ok":"warn","Documentos de exportación", `DAE: ${ex.dex||"no registrada"} · Contenedor: ${ex.contenedor||"no registrado"}${cv===true?" (dígito ISO 6346 correcto)":cv===false?" (dígito de control ISO 6346 incorrecto)":""} · Precinto: ${ex.precinto||"no registrado"}.`);
@@ -829,6 +944,303 @@ $("btnImprimirEtq").onclick=()=>{ document.body.classList.add("print-etq"); wind
 addEventListener("afterprint", ()=>document.body.classList.remove("print-etq"));
 $("btnProbarSaco").onclick=()=>window.open(enlaceSaco(loteVista,1,parseInt($("nSacos").value)||1),"_blank","noopener");
 
+// ---------- Calificación de calidad ----------
+// Puntaje de 100: prueba de corte (40), humedad (25), fermentación (15), geolocalización (10), certificación (10).
+// A ≥ 85 Premium · B ≥ 70 Estándar · C < 70 Básico.
+const RE_COORD = /(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)/;
+const parseCoord = t => { const m = String(t||"").match(RE_COORD); return m ? [+m[1], +m[2]] : null; };
+const NOMBRE_GRADO = {A:"Premium", B:"Estándar", C:"Básico"};
+const COLOR_GRADO = {A:"#3f6b3a", B:"#9a6700", C:"#b3261e", N:"#8a7a6a"};
+function gradoDe(total){ return total>=85 ? "A" : total>=70 ? "B" : "C"; }
+function calificar(l){
+  const B = id => l.cadena.find(b=>b.etapa===id), D = id => (B(id)||{}).datos || {};
+  const corte = num((String(D("compra").calidad||"").match(/(\d+(?:[.,]\d+)?)\s*%/)||[])[1]);
+  const hum = num(D("secado").humedad), dias = num(D("fermentacion").dias), c = D("cultivo");
+  if(corte==null && hum==null) return null;
+  const partes = [];
+  const p = (nombre, pts, max, det) => partes.push({nombre, pts, max, det});
+  p("Prueba de corte", corte==null?0 : corte>=80?40 : corte>=70?30 : corte>=60?20 : 10, 40, corte==null ? "sin dato" : `${corte} % bien fermentado`);
+  p("Humedad", hum==null?0 : hum<=7?25 : hum<=7.5?15 : 0, 25, hum==null ? "sin dato" : `${hum} % (máx. 7 %)`);
+  p("Fermentación", dias==null?0 : (dias>=4 && dias<=7)?15 : 5, 15, dias==null ? "sin dato" : `${dias} días (ideal 4–7)`);
+  p("Geolocalización", parseCoord(c.coord)?10:0, 10, parseCoord(c.coord) ? "parcela ubicada" : "sin coordenadas");
+  p("Certificación", c.certif?10:0, 10, c.certif || "ninguna");
+  const total = partes.reduce((s,x)=>s+x.pts, 0), grado = gradoDe(total);
+  return {total, grado, nombre:NOMBRE_GRADO[grado], partes};
+}
+const chipGrado = q => q ? `<span class="grado g${q.grado}">Calidad ${q.grado} · ${q.nombre} · ${q.total}/100</span>` : `<span class="grado gN">Sin calificar</span>`;
+function bloqueCalidad(q){
+  if(!q) return `<p class="meta">El lote aún no tiene datos de secado y compra para calificarlo.</p>`;
+  return `<div style="margin-bottom:10px">${chipGrado(q)}</div>` + kv(q.partes.map(x=>[x.nombre, `${x.pts}/${x.max} · ${esc(x.det)}`]));
+}
+// Consejos para subir de calificación, según los puntos perdidos
+function consejos(q){
+  if(!q) return [];
+  const t = {"Prueba de corte":"Fermenta de 4 a 6 días con volteos cada 48 h para subir la prueba de corte.",
+    "Humedad":"Seca hasta 7 % o menos: usa marquesina o tendal y protege el grano de la lluvia.",
+    "Fermentación":"Mantén la fermentación entre 4 y 7 días.",
+    "Geolocalización":"Registra las coordenadas de tu parcela en «Mis cultivos» (lo exige la Unión Europea).",
+    "Certificación":"Una certificación (orgánica o de comercio justo) suma puntos y precio."};
+  return q.partes.filter(x=>x.pts<x.max).map(x=>t[x.nombre]).filter(Boolean);
+}
+
+// ---------- Productores (a partir de los lotes) ----------
+function productores(){
+  const m = {};
+  for(const l of Object.values(db.lotes).sort((a,b)=>a.codigo.localeCompare(b.codigo))){
+    const b = l.cadena.find(x=>x.etapa==="cultivo"); if(!b) continue;
+    const c = b.datos, cod = c.codProd || ("SIN-CODIGO-" + l.codigo);
+    const p = m[cod] ||= {codigo:cod, finca:c.finca||"—", lugar:b.lugar||"", coord:"", certif:"", hectareas:c.hectareas||"", lotes:[]};
+    if(!p.coord && c.coord) p.coord = c.coord;
+    if(!p.certif && c.certif) p.certif = c.certif;
+    p.lotes.push(l);
+  }
+  return m;
+}
+function ultimaCalidad(p){
+  for(let i=p.lotes.length-1;i>=0;i--){ const q = calificar(p.lotes[i]); if(q) return {q, lote:p.lotes[i]}; }
+  return null;
+}
+const kgVendidos = p => p.lotes.reduce((s,l)=>s+(num((l.cadena.find(b=>b.etapa==="compra")||{datos:{}}).datos.kg)||0), 0);
+
+// ---------- Mapa de fincas ----------
+let mapaL = null;
+function pintarMapa(){
+  const ps = Object.values(productores());
+  const con = ps.filter(p=>parseCoord(p.coord)), sin = ps.filter(p=>!parseCoord(p.coord));
+  if(!window.L){
+    $("mapa").innerHTML = '<p class="meta" style="padding:16px">No se pudo cargar el mapa. Revisa la conexión a internet.</p>';
+  } else {
+    if(!mapaL){
+      mapaL = L.map("mapa", {scrollWheelZoom:false});
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom:18, attribution:'&copy; colaboradores de OpenStreetMap'}).addTo(mapaL);
+      mapaL.capa = L.layerGroup().addTo(mapaL);
+    }
+    mapaL.capa.clearLayers();
+    const pts = [];
+    for(const p of con){
+      const ll = parseCoord(p.coord), u = ultimaCalidad(p), g = u ? u.q.grado : "N";
+      L.circleMarker(ll, {radius:11, color:"#fffdf8", weight:2, fillColor:COLOR_GRADO[g], fillOpacity:.95})
+        .addTo(mapaL.capa)
+        .bindPopup(`<b>${esc(p.finca)}</b><br>${esc(p.codigo)} · ${esc(p.lugar)}<br>${u ? `Calidad ${u.q.grado} · ${u.q.nombre} (${u.q.total}/100)<br>Último lote: ${esc(u.lote.codigo)}` : "Sin calificar"}<br>Lotes: ${p.lotes.length} · ${kgVendidos(p)} kg vendidos`);
+      pts.push(ll);
+      for(const pa of (db.parcelas?.[p.codigo]||[])){
+        const lp = parseCoord(pa.coord);
+        if(lp && (lp[0]!==ll[0] || lp[1]!==ll[1])){
+          L.circleMarker(lp, {radius:6, color:COLOR_GRADO[g], weight:2, fillColor:"#fffdf8", fillOpacity:1}).addTo(mapaL.capa).bindPopup(`Parcela «${esc(pa.nombre)}» de ${esc(p.finca)}`);
+          pts.push(lp);
+        }
+      }
+    }
+    if(pts.length) mapaL.fitBounds(pts, {padding:[40,40]}); else mapaL.setView([-1.6,-79.3], 7);
+    setTimeout(()=>mapaL.invalidateSize(), 60);
+  }
+  const conteo = {A:0,B:0,C:0,N:0};
+  ps.forEach(p=>{ const u=ultimaCalidad(p); conteo[u?u.q.grado:"N"]++; });
+  $("mapaResumen").innerHTML = `<span class="grado gA">A Premium: ${conteo.A}</span> <span class="grado gB">B Estándar: ${conteo.B}</span> <span class="grado gC">C Básico: ${conteo.C}</span> <span class="grado gN">Sin calificar: ${conteo.N}</span>`;
+  $("mapaSin").innerHTML = sin.length
+    ? `<div class="status ko">${sin.length} finca(s) sin geolocalizar: ${sin.map(p=>esc(p.finca)+" ("+esc(p.codigo)+")").join(", ")}. Sin coordenadas no se puede exportar a la Unión Europea.</div>`
+    : `<div class="status ok">Todas las fincas tienen coordenadas.</div>`;
+  $("mapaTabla").innerHTML = `<table><thead><tr><th>Finca</th><th>Productor</th><th>Ubicación</th><th>Lotes</th><th>Kg vendidos</th><th>Calidad (último lote)</th></tr></thead><tbody>${
+    ps.map(p=>{ const u=ultimaCalidad(p); return `<tr><td>${esc(p.finca)}</td><td>${esc(p.codigo)}</td><td>${p.coord?mapa(p.coord):'<span class="meta">sin coordenadas</span>'}<br><span class="meta">${esc(p.lugar)}</span></td><td>${p.lotes.length}</td><td>${kgVendidos(p)}</td><td>${chipGrado(u&&u.q)}</td></tr>`; }).join("")
+  }</tbody></table>`;
+}
+
+// ---------- Precios del día ----------
+const PRECIOS_DEF = [
+  {variedad:"Nacional fino de aroma", A:3.30, B:3.10, C:2.80},
+  {variedad:"CCN-51", A:2.90, B:2.75, C:2.50}
+];
+const usd = n => Number(n).toLocaleString("es-EC", {minimumFractionDigits:2, maximumFractionDigits:2});
+function precios(){ if(!db.precios) db.precios = {fecha:hoy(), items:PRECIOS_DEF.map(x=>({...x}))}; return db.precios; }
+function precioPara(variedad, grado){ const it = precios().items.find(x=>x.variedad===variedad) || precios().items[0]; return it[grado]; }
+function tablaPrecios(editable){
+  const pr = precios();
+  return `<div class="tabla"><table><thead><tr><th>Variedad</th><th>Calidad A · Premium</th><th>Calidad B · Estándar</th><th>Calidad C · Básico</th></tr></thead><tbody>${
+    pr.items.map((it,i)=>`<tr><td><b>${esc(it.variedad)}</b></td>${["A","B","C"].map(g=> editable
+      ? `<td><input type="number" step="0.01" min="0" data-pi="${i}" data-pg="${g}" value="${it[g]}" aria-label="${esc(it.variedad)} calidad ${g}" style="max-width:110px"> USD/kg</td>`
+      : `<td><b style="font-size:20px">${usd(it[g])}</b> USD/kg</td>`).join("")}</tr>`).join("")
+  }</tbody></table></div><p class="meta">Precios de compra en bodega Guayaquil, actualizados el ${esc(pr.fecha)}. Valores de ejemplo.</p>`;
+}
+
+// ---------- Ofertas de venta de los productores ----------
+function sembrarOfertas(){
+  if(db.ofertasSeed) return;
+  db.ofertasSeed = true;
+  db.ofertas = [
+    {id:"OF-2026-001", prod:"PRD-MN-0110", finca:"Finca La Florida", variedad:"Nacional fino de aroma", kg:400, hum:7, corte:81, entrega:fechaMas(hoy(),5), grado:"A", precioKg:precioPara("Nacional fino de aroma","A"), estado:"Pendiente", fecha:hoy()},
+    {id:"OF-2026-002", prod:"PRD-LR-0112", finca:"Finca El Cisne", variedad:"Nacional fino de aroma", kg:520, hum:7.8, corte:72, entrega:fechaMas(hoy(),9), grado:"B", precioKg:precioPara("Nacional fino de aroma","B"), estado:"Pendiente", fecha:hoy()}
+  ];
+}
+// Calidad estimada de una oferta: solo con lo que el productor sabe antes de entregar
+function estimarGrado(corte, hum, tieneGeo, tieneCert){
+  const pts = (corte==null?20 : corte>=80?40 : corte>=70?30 : corte>=60?20 : 10) + (hum==null?15 : hum<=7?25 : hum<=7.5?15 : 0) + 15 + (tieneGeo?10:0) + (tieneCert?10:0);
+  return gradoDe(pts);
+}
+const ESTADO_CLASE = {Pendiente:"gB", Aceptada:"gA", Rechazada:"gC"};
+function filaOferta(o, conAcciones){
+  return `<div class="lote"><div><b>${esc(o.id)}</b> <span class="grado ${ESTADO_CLASE[o.estado]||"gN"}">${esc(o.estado)}</span>
+    <div class="sub" style="font-size:13px">${esc(o.finca)} (${esc(o.prod)}) · ${esc(o.variedad)} · ${o.kg} kg · humedad ${o.hum??"—"} % · corte ${o.corte??"—"} % · entrega ${esc(o.entrega)}</div>
+    <div class="sub" style="font-size:13px">Calidad estimada ${esc(o.grado)} · ${usd(o.precioKg)} USD/kg · total estimado <b>${usd(o.kg*o.precioKg)} USD</b>${o.codCompra?` · Guía ${esc(o.codCompra)} · Lote ${esc(o.lote)}`:""}</div></div>
+    ${conAcciones && o.estado==="Pendiente" ? `<div class="row"><button class="btn ghost" data-rech="${esc(o.id)}">Rechazar</button><button class="btn" data-acep="${esc(o.id)}">Aceptar y abrir lote</button></div>` : ""}</div>`;
+}
+function siguienteNumero(prefijo, existentes){
+  let n = 0; for(const x of existentes){ const m = String(x||"").match(/(\d+)$/); if(m) n = Math.max(n, +m[1]); }
+  return prefijo + String(n+1).padStart(3,"0");
+}
+async function aceptarOferta(id){
+  const o = db.ofertas.find(x=>x.id===id); if(!o || o.estado!=="Pendiente") return;
+  const p = productores()[o.prod] || {};
+  const codigo = siguienteNumero("MAC-EC-2026-", Object.keys(db.lotes));
+  const compras = Object.values(db.lotes).flatMap(l=>l.cadena.filter(b=>b.etapa==="compra").map(b=>b.datos.codCompra)).concat(db.ofertas.map(x=>x.codCompra));
+  o.codCompra = siguienteNumero("COM-2026-0", compras); o.lote = codigo; o.estado = "Aceptada";
+  const l = db.lotes[codigo] = {codigo, variedad:o.variedad, kg:String(o.kg), cadena:[]};
+  await sellarAcceso(l);
+  const datos = {codProd:o.prod, finca:o.finca, hectareas:p.hectareas||""};
+  if(p.coord) datos.coord = p.coord;
+  if(p.certif) datos.certif = p.certif;
+  await agregarBloque(l, {etapa:"cultivo", fecha:hoy(), actor:`Productor de ${o.finca}`, doc:"", lugar:p.lugar||"", datos, obs:`Venta cerrada con la oferta ${o.id} (guía ${o.codCompra}). Pendiente de entrega y pesaje.`});
+  guardar();
+}
+function pintarCompras(){
+  sembrarOfertas();
+  $("preciosEdit").innerHTML = tablaPrecios(true);
+  const os = db.ofertas.slice().reverse();
+  $("ofertasLista").innerHTML = os.length ? os.map(o=>filaOferta(o,true)).join("") : `<p class="sub">Aún no hay ofertas de productores.</p>`;
+}
+$("btnPrecios").onclick = ()=>{
+  const pr = precios();
+  document.querySelectorAll("#preciosEdit input[data-pi]").forEach(i=>{ const v = num(i.value); if(v!=null && v>0) pr.items[+i.dataset.pi][i.dataset.pg] = v; });
+  pr.fecha = hoy(); guardar(); $("precMsg").textContent = "Precios del día publicados para los productores"; pintarCompras();
+};
+$("ofertasLista").addEventListener("click", async e=>{
+  const a = e.target.dataset.acep, r = e.target.dataset.rech;
+  if(a){ e.target.disabled = true; await aceptarOferta(a); pintarCompras(); }
+  if(r){ const o = db.ofertas.find(x=>x.id===r); if(o){ o.estado="Rechazada"; guardar(); pintarCompras(); } }
+});
+
+// ---------- Portal del productor ----------
+let prodActual = null;
+const TIPOS_LABOR = ["Poda","Fertilización","Control de monilia y plagas","Riego","Deshierbe","Injerto o resiembra","Cosecha","Fermentación y secado","Otro"];
+function datosProductor(){ return productores()[prodActual] || {codigo:prodActual, finca:"—", lugar:"", coord:"", lotes:[]}; }
+function sembrarCultivos(p){
+  db.parcelas ||= {}; db.labores ||= {};
+  if(!db.parcelas[p.codigo]){
+    const l0 = p.lotes[0];
+    db.parcelas[p.codigo] = [{nombre:"Lote principal", ha:p.hectareas||"", variedad:l0 ? l0.variedad : "", siembra:"2015", coord:p.coord||""}];
+  }
+  if(!db.labores[p.codigo]){
+    db.labores[p.codigo] = [
+      {fecha:fechaMas(hoy(),-40), parcela:"Lote principal", tipo:"Poda", nota:"Poda de mantenimiento y retiro de chupones"},
+      {fecha:fechaMas(hoy(),-25), parcela:"Lote principal", tipo:"Fertilización", nota:"Abono orgánico (compost) al pie de cada planta"},
+      {fecha:fechaMas(hoy(),-10), parcela:"Lote principal", tipo:"Control de monilia y plagas", nota:"Retiro de mazorcas enfermas cada 8 días"}
+    ];
+  }
+}
+function opcionesProductores(){
+  const ps = Object.values(productores());
+  $("pSel").innerHTML = ps.map(p=>`<option value="${esc(p.codigo)}">${esc(p.finca)} · ${esc(p.codigo)}</option>`).join("");
+}
+function entrarPortal(cod){
+  prodActual = cod;
+  try{ sessionStorage.setItem("cacao-prod", cod); }catch(e){}
+  const p = datosProductor(); sembrarCultivos(p); sembrarOfertas(); guardar();
+  $("nav").classList.add("hidden"); $("navProd").classList.remove("hidden");
+  document.querySelector("header h1").textContent = "Portal del productor";
+  document.querySelector("header .sub").textContent = `${p.finca} · ${p.codigo}${p.lugar?" · "+p.lugar:""}`;
+  ir("p-precio");
+}
+function salirPortal(){
+  prodActual = null;
+  try{ sessionStorage.removeItem("cacao-prod"); }catch(e){}
+  $("navProd").classList.add("hidden"); $("nav").classList.remove("hidden");
+  document.querySelector("header h1").textContent = "Cacao Trazable";
+  document.querySelector("header .sub").textContent = "Trazabilidad del cacao de la finca al puerto de destino. Cada etapa queda encadenada a la anterior con una huella SHA-256, como en una blockchain.";
+  ir("lotes");
+}
+$("btnEntrar").onclick = ()=>{
+  if($("pClave").value !== claves.productor){ $("pMsg").textContent = "Clave incorrecta"; return; }
+  $("pClave").value = ""; $("pMsg").textContent = ""; entrarPortal($("pSel").value);
+};
+$("pClave").addEventListener("keydown", e=>{ if(e.key==="Enter") $("btnEntrar").click(); });
+$("navProd").addEventListener("click", e=>{ const v = e.target.dataset.v; if(v==="salir") salirPortal(); else if(v) ir(v); });
+
+function pintarPortal(v){
+  const p = datosProductor();
+  if(v==="p-precio"){
+    const u = ultimaCalidad(p), tips = consejos(u && u.q);
+    $("ppPrecios").innerHTML = tablaPrecios(false);
+    $("ppCalidad").innerHTML = u
+      ? `<p style="margin:0 0 10px">Tu último lote (${esc(u.lote.codigo)}) obtuvo ${chipGrado(u.q)}</p>${tips.length?`<h3 class="h3">Cómo subir tu calificación</h3><ul class="pasos-prod">${tips.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>`:`<p class="meta">Tienes la calificación máxima. ¡Sigue así!</p>`}`
+      : `<p class="meta">Todavía no tienes lotes calificados.</p>`;
+  }
+  if(v==="p-vender"){
+    $("vVariedad").innerHTML = precios().items.map(x=>`<option>${esc(x.variedad)}</option>`).join("");
+    $("vEntrega").value = fechaMas(hoy(), 3);
+    estimarOferta();
+    const mias = (db.ofertas||[]).filter(o=>o.prod===p.codigo).slice().reverse();
+    $("vMias").innerHTML = mias.length ? mias.map(o=>filaOferta(o,false)).join("") : `<p class="sub">Aún no has enviado ofertas.</p>`;
+  }
+  if(v==="p-cultivos"){
+    const ps = db.parcelas[p.codigo] || [];
+    $("cParcelas").innerHTML = ps.map(x=>`<div class="lote"><div><b>${esc(x.nombre)}</b> <span class="chip">${esc(x.variedad||"—")}</span> <span class="chip">${esc(x.ha||"—")} ha</span> <span class="chip">siembra ${esc(x.siembra||"—")}</span>
+      <div class="sub" style="font-size:13px">${x.coord?mapa(x.coord):'<span style="color:var(--bad)">Sin coordenadas: agrégalas para poder vender a Europa</span>'}</div></div></div>`).join("");
+    $("lParcela").innerHTML = ps.map(x=>`<option>${esc(x.nombre)}</option>`).join("");
+    $("lTipo").innerHTML = TIPOS_LABOR.map(t=>`<option>${esc(t)}</option>`).join("");
+    $("lFecha").value = hoy();
+    const ls = (db.labores[p.codigo]||[]).slice().sort((a,b)=>b.fecha.localeCompare(a.fecha));
+    $("cLabores").innerHTML = ls.length ? `<table><thead><tr><th>Fecha</th><th>Parcela</th><th>Labor</th><th>Detalle</th></tr></thead><tbody>${ls.map(x=>`<tr><td>${esc(x.fecha)}</td><td>${esc(x.parcela)}</td><td>${esc(x.tipo)}</td><td>${esc(x.nota)}</td></tr>`).join("")}</tbody></table>` : `<p class="sub">Aún no hay labores registradas.</p>`;
+  }
+  if(v==="p-ventas"){
+    let totKg = 0, totUsd = 0;
+    const filas = p.lotes.map(l=>{
+      const bc = l.cadena.find(b=>b.etapa==="compra"), ex = (l.cadena.find(b=>b.etapa==="exportacion")||{}).datos||{};
+      const kg = bc ? num(bc.datos.kg) : null, pr = bc ? num((bc.privado||{}).precio) : null;
+      if(kg) totKg += kg; if(kg && pr) totUsd += kg*pr;
+      const estado = l.cadena.find(b=>b.etapa==="llegada") ? `Llegó a ${esc(ex.destino||"destino")}` : ex.destino ? `En camino a ${esc(ex.destino)}` : bc ? "En bodega MA&amp;CAO" : "Venta cerrada, pendiente de entrega";
+      return `<tr><td>${esc(l.codigo)}</td><td>${esc(bc?.fecha||"—")}</td><td>${kg??"—"}</td><td>${pr!=null?usd(pr):"—"}</td><td>${kg&&pr?usd(kg*pr):"—"}</td><td>${chipGrado(calificar(l))}</td><td>${estado}</td></tr>`;
+    }).join("");
+    $("vVentas").innerHTML = p.lotes.length
+      ? `<p style="margin:0 0 12px">Total vendido: <b>${totKg} kg</b> · <b>${usd(totUsd)} USD</b></p><table><thead><tr><th>Lote</th><th>Fecha de compra</th><th>Kg</th><th>USD/kg</th><th>Total USD</th><th>Calidad</th><th>Estado</th></tr></thead><tbody>${filas}</tbody></table>`
+      : `<p class="sub">Aún no tienes ventas registradas.</p>`;
+  }
+}
+function estimarOferta(){
+  const p = datosProductor();
+  const kg = num($("vKg").value), hum = num($("vHum").value), corte = num($("vCorte").value), variedad = $("vVariedad").value;
+  const g = estimarGrado(corte, hum, !!parseCoord(p.coord), !!p.certif), pk = precioPara(variedad, g);
+  $("vEstimado").innerHTML = `Calidad estimada <span class="grado g${g}">${g} · ${NOMBRE_GRADO[g]}</span> · ${usd(pk)} USD/kg${kg?` · total estimado <b>${usd(kg*pk)} USD</b>`:""}<br><span class="meta">El precio final se confirma al pesar y hacer la prueba de corte en bodega.</span>`;
+  return {g, pk, kg, hum, corte, variedad};
+}
+["vKg","vHum","vCorte","vVariedad"].forEach(id=>$(id).addEventListener("input", estimarOferta));
+$("btnOferta").onclick = ()=>{
+  const e = estimarOferta(), p = datosProductor();
+  if(!e.kg || e.kg<=0) return $("vMsg").textContent = "Indica los kilos de cacao seco";
+  db.ofertas ||= [];
+  const id = siguienteNumero("OF-2026-", db.ofertas.map(o=>o.id));
+  db.ofertas.push({id, prod:p.codigo, finca:p.finca, variedad:e.variedad, kg:e.kg, hum:e.hum, corte:e.corte, entrega:$("vEntrega").value, grado:e.g, precioKg:e.pk, estado:"Pendiente", fecha:hoy()});
+  guardar(); $("vMsg").textContent = `Oferta ${id} enviada a MA&CAO`; ["vKg","vHum","vCorte"].forEach(i=>$(i).value=""); pintarPortal("p-vender");
+};
+$("btnParcela").onclick = ()=>{
+  const p = datosProductor(), nombre = $("cNombre").value.trim();
+  if(!nombre) return $("cMsg").textContent = "Ponle un nombre a la parcela";
+  const coord = $("cCoord").value.trim();
+  if(coord && !parseCoord(coord)) return $("cMsg").textContent = "Coordenadas en formato «-1.552, -79.751»";
+  db.parcelas[p.codigo].push({nombre, ha:$("cHa").value.trim(), variedad:$("cVar").value.trim(), siembra:$("cAnio").value.trim(), coord});
+  guardar(); ["cNombre","cHa","cVar","cAnio","cCoord"].forEach(i=>$(i).value=""); $("cMsg").textContent = "Parcela agregada"; pintarPortal("p-cultivos");
+};
+$("btnUbicacion").onclick = ()=>{
+  if(!navigator.geolocation) return $("cMsg").textContent = "Este dispositivo no permite obtener la ubicación";
+  $("cMsg").textContent = "Obteniendo ubicación…";
+  navigator.geolocation.getCurrentPosition(
+    pos=>{ $("cCoord").value = `${pos.coords.latitude.toFixed(5)}, ${pos.coords.longitude.toFixed(5)}`; $("cMsg").textContent = "Ubicación lista"; },
+    ()=>{ $("cMsg").textContent = "No se pudo obtener la ubicación"; }, {enableHighAccuracy:true, timeout:15000});
+};
+$("btnLabor").onclick = ()=>{
+  const p = datosProductor();
+  db.labores[p.codigo].push({fecha:$("lFecha").value, parcela:$("lParcela").value, tipo:$("lTipo").value, nota:$("lNota").value.trim()});
+  guardar(); $("lNota").value = ""; pintarPortal("p-cultivos");
+};
+
 // ---------- Modo público: abierto desde un QR ----------
 async function abrirDesdeQR(){
   const m = location.hash.match(/^#d=([^&]+)(.*)$/); if(!m) return false;
@@ -852,7 +1264,11 @@ addEventListener("hashchange", ()=>{ if(location.hash.startsWith("#d=")) locatio
 // Si no hay lotes guardados, se carga el lote de ejemplo completo para que la página nunca se vea vacía.
 abrirDesdeQR().then(ok=>{
   if(ok) return;
-  cargarEjemplos().then(crearLote014).then(()=>{ guardar(); pintarLotes(); });
+  cargarEjemplos().then(crearLote014).then(()=>{
+    sembrarOfertas(); guardar();
+    let pc = null; try{ pc = sessionStorage.getItem("cacao-prod"); }catch(e){}
+    if(pc && productores()[pc]) entrarPortal(pc); else pintarLotes();
+  });
 });
 </script>
 </body>

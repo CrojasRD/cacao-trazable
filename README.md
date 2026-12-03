@@ -53,4 +53,11 @@ y escribir esa dirección en el campo "Dirección pública" antes de generar el 
   cifrado (AES-GCM, clave derivada con PBKDF2) dentro del QR, una copia por rol. El comprador no lo
   ve; productor y entidad de control entran con su clave. Claves de demostración:
   productor `FINCA-2026`, control `CONTROL-2026` (se cambian en la pestaña Lotes).
+- 2026-12-03 — Calificación de calidad por lote (A/B/C, puntaje de 100: prueba de corte 40,
+  humedad 25, fermentación 15, geolocalización 10, certificación 10). Mapa de fincas proveedoras
+  (Leaflet + OpenStreetMap) coloreado por calidad. Pestaña «Precios y ofertas» para publicar el
+  precio del día y aceptar ofertas (al aceptar se asigna guía COM y se abre el lote). Portal del
+  productor (clave de productor): precio del día y cómo subir su calidad, vender cacao con precio
+  estimado, mis cultivos (parcelas con GPS y labores) y mis ventas. Todo vive en el navegador
+  (prototipo); en producción iría en un servidor con usuarios por finca.
 - Los nombres del lote de ejemplo son ficticios.
