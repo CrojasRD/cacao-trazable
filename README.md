@@ -1,4 +1,4 @@
-# Cacao Trazable · Maicao — Trazabilidad con QR
+# Huella de Cacao — Trazabilidad con QR (marca ficticia)
 
 Bitácora del proyecto. Autor: Carlos Alberto Rojas Domínguez.
 
@@ -65,4 +65,9 @@ y escribir esa dirección en el campo "Dirección pública" antes de generar el 
   embarques con contenedor, DAE y documentos (incluida la declaración de geolocalización UE) y
   confirmación de recepción que agrega el último bloque de la cadena. La empresa publica precios
   FOB y confirma pedidos (asigna contrato CTR-año-nº).
+- 2026-12-05 — Caso integrador final: la plataforma pasa a la marca ficticia «Huella de Cacao»
+  («Cada saco cuenta su historia»), con símbolo propio, colores dorado y café, y lotes HDC-EC-año-nº.
+  Se quitó el logo y el nombre de la empresa real. Los lotes viejos (prefijo anterior) se borran
+  al cargar. El testigo interno del cifrado no cambió, para que los QR ya impresos sigan funcionando.
+  El portal del comprador ahora explica cómo se califica la calidad y muestra su detalle por lote.
 - Los nombres del lote de ejemplo son ficticios.
