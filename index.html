@@ -129,6 +129,39 @@ a{color:var(--cacao-2)}
 #mapa{height:460px;border-radius:12px;border:1px solid var(--line);z-index:0}
 @media (max-width:560px){#mapa{height:360px}}
 .pedido{border-top:1px dashed var(--line);margin-top:12px;padding-top:4px}
+/* Plan de lanzamiento (Caso integrador final) */
+.plan-eyebrow{font-size:13px;letter-spacing:3px;text-transform:uppercase;font-weight:700;color:var(--cacao-2);margin:0}
+.plan-indice{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin-top:16px}
+.plan-indice a{display:flex;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:10px;color:var(--ink);text-decoration:none;font-size:14px;background:var(--bg)}
+.plan-indice a:hover{border-color:var(--cacao)}
+.plan-indice a span,.plan-n{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:8px;color:#fff;font-weight:700;font-size:14px;flex:none;font-family:Inter,sans-serif}
+[data-n="1"] span,.plan-n[data-n="1"]{background:#6a1b9a}
+[data-n="2"] span,.plan-n[data-n="2"]{background:#0277bd}
+[data-n="3"] span,.plan-n[data-n="3"]{background:#00796b}
+[data-n="4"] span,.plan-n[data-n="4"]{background:#9a6700}
+[data-n="5"] span,.plan-n[data-n="5"]{background:#2e7d32}
+[data-n="6"] span,.plan-n[data-n="6"]{background:#c2410c}
+[data-n="7"] span,.plan-n[data-n="7"]{background:#7b3fb5}
+[data-n="8"] span,.plan-n[data-n="8"]{background:#1b2a4a}
+.plan-sec{scroll-margin-top:12px}
+.plan-sec h2{display:flex;align-items:center;gap:12px}
+.plan-idea{font-family:Fraunces,serif;font-size:20px;color:var(--cacao-2);margin:-4px 0 14px}
+.plan-grid2{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.plan-grid3{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.plan-box{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.plan-box h3{margin:0 0 6px;font-size:16px}
+.plan-box p{margin:0;font-size:14px}
+.plan-osc{background:#1f1610;border-color:#1f1610}.plan-osc h3{color:#e3a33c}.plan-osc p{color:#efe2d0}
+.plan-oro{background:#e3a33c;border-color:#e3a33c}.plan-oro h3,.plan-oro p{color:#1f1408}
+.plan-destacado{margin-top:14px;padding:14px 16px;border-radius:12px;background:var(--accent);color:#1f1408;font-size:16px}
+.gantt{display:grid;gap:6px;margin-top:8px;overflow-x:auto}
+.g-cab,.g-fila{display:grid;grid-template-columns:minmax(220px,2.2fr) repeat(4,minmax(60px,1fr));gap:6px;align-items:center;min-width:560px}
+.g-cab span{font-size:13px;color:var(--muted);font-weight:500}
+.g-fila span{font-size:14px}
+.g-fila i{display:block;height:22px;border-radius:6px;background:var(--cacao)}
+.plan-sec .tabla table{min-width:0}
+@media (max-width:560px){.plan-sec .tabla td,.plan-sec .tabla th{padding:6px 5px}.g-cab,.g-fila{grid-template-columns:minmax(116px,2fr) repeat(4,minmax(34px,1fr));gap:4px;min-width:0}.g-fila span{font-size:13px}}
+.kpi-ok{color:var(--leaf);font-weight:600}.kpi-no{color:var(--bad);font-weight:600}
 footer{color:var(--muted);font-size:12px;text-align:center;padding:20px 16px}
 @media (prefers-reduced-motion:no-preference){.blk{animation:in .35s ease both}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
 @media print{nav,.noprint{display:none!important}body{background:#fff}}
@@ -144,6 +177,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:20px 16px}
     <h1>Huella de Cacao</h1>
     <p class="sub">Cacao fino de aroma ecuatoriano con su historia sellada, de la finca al puerto de destino. Cada etapa queda encadenada a la anterior con una huella SHA-256, como en una blockchain.</p>
     <nav class="noprint" id="nav">
+      <button data-v="plan" aria-pressed="false">Plan de lanzamiento</button>
       <button data-v="lotes" aria-pressed="true">Lotes</button>
       <button data-v="registrar" aria-pressed="false">Registrar etapa</button>
       <button data-v="ver" aria-pressed="false">Trazabilidad y QR</button>
@@ -418,6 +452,143 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:20px 16px}
     <div class="card"><h2>Mis embarques</h2><div id="cpEmbarques"></div></div>
   </section>
 
+  <!-- PLAN DE LANZAMIENTO (Caso integrador final) -->
+  <section id="v-plan" class="hidden">
+    <div class="card plan-cab">
+      <p class="plan-eyebrow">Caso integrador final · Plan estratégico de lanzamiento</p>
+      <h2 style="font-size:clamp(28px,4vw,40px);margin:4px 0 6px">Huella de Cacao</h2>
+      <p class="sub" style="margin:0">Marca ficticia ecuatoriana de cacao fino de aroma con origen comprobable. Promesa: <b>«Cada saco cuenta su historia»</b>. Grupo 5 · Exposición de 8 minutos + 4 de preguntas.</p>
+      <nav class="plan-indice" aria-label="Partes del plan">
+        <a href="#plan-1" data-n="1"><span>1</span>Diagnóstico y oportunidad</a>
+        <a href="#plan-2" data-n="2"><span>2</span>Segmento y posicionamiento</a>
+        <a href="#plan-3" data-n="3"><span>3</span>Producto y portafolio</a>
+        <a href="#plan-4" data-n="4"><span>4</span>Precio y arquitectura</a>
+        <a href="#plan-5" data-n="5"><span>5</span>Canales y logística</a>
+        <a href="#plan-6" data-n="6"><span>6</span>Comunicación y marca</a>
+        <a href="#plan-7" data-n="7"><span>7</span>Presupuesto y cronograma</a>
+        <a href="#plan-8" data-n="8"><span>8</span>KPIs, riesgos y ajustes</a>
+      </nav>
+    </div>
+
+    <div class="card plan-sec" id="plan-1">
+      <h2><span class="plan-n" data-n="1">1</span>Diagnóstico y oportunidad</h2>
+      <p class="plan-idea">El origen ya no se cree: se comprueba.</p>
+      <div class="plan-grid2">
+        <div class="plan-box"><h3>Fortalezas</h3><p>Ecuador es referente mundial del cacao fino de aroma. Contamos con una plataforma de trazabilidad por saco.</p></div>
+        <div class="plan-box"><h3>Oportunidades</h3><p>La Unión Europea exige geolocalizar la parcela de origen (Reglamento 2023/1115). Los chocolateros buscan origen comprobable para contarlo.</p></div>
+        <div class="plan-box"><h3>Debilidades</h3><p>Marca nueva, sin historial. La plataforma todavía es un prototipo sin servidor propio.</p></div>
+        <div class="plan-box"><h3>Amenazas</h3><p>Precio de bolsa volátil, mezcla con CCN-51 que daña la reputación del fino de aroma, y plagas como la monilia.</p></div>
+      </div>
+      <div class="plan-destacado"><b>Oportunidad:</b> convertir la trazabilidad, que hoy es un requisito, en la razón para pagar más por nuestro cacao.</div>
+    </div>
+
+    <div class="card plan-sec" id="plan-2">
+      <h2><span class="plan-n" data-n="2">2</span>Segmento y posicionamiento</h2>
+      <p class="plan-idea">Para quien necesita probar el origen.</p>
+      <div class="tabla"><table><thead><tr><th>Segmento</th><th>Quiénes</th><th>Qué valoran</th></tr></thead><tbody>
+        <tr><td><b>Principal</b></td><td>Chocolateros «del grano a la barra» e importadores especializados en Europa (Alemania, Países Bajos, Bélgica, Suiza)</td><td>Origen comprobable, cumplir la norma UE, calidad constante</td></tr>
+        <tr><td><b>Secundario</b></td><td>Importadores de Estados Unidos y Japón</td><td>Calidad fina y documentos en regla</td></tr>
+        <tr><td><b>De abastecimiento</b></td><td>Productores de cacao fino de aroma en Ecuador</td><td>Precio justo, pago rápido y saber a dónde va su cacao</td></tr>
+      </tbody></table></div>
+      <div class="plan-grid2" style="margin-top:14px">
+        <div class="plan-box"><h3>Arquetipo de cliente</h3><p>Compradora de cacao de una chocolatería en Hamburgo: necesita demostrar a sus clientes y a la UE de qué finca viene cada barra, y no puede arriesgarse a un lote mezclado.</p></div>
+        <div class="plan-box plan-oro"><h3>Posicionamiento</h3><p>Para chocolateros que necesitan probar el origen, <b>Huella de Cacao</b> es el cacao fino de aroma ecuatoriano cuyo saco <b>demuestra de dónde viene</b>, porque su historia está sellada y se verifica con un QR.</p></div>
+      </div>
+    </div>
+
+    <div class="card plan-sec" id="plan-3">
+      <h2><span class="plan-n" data-n="3">3</span>Producto y rol en portafolio</h2>
+      <p class="plan-idea">Un grano premium que trae su historia.</p>
+      <div class="plan-grid3">
+        <div class="plan-box"><h3>Básico · el grano</h3><p>Cacao Nacional fino de aroma, fermentado y seco, calidad A o B.</p></div>
+        <div class="plan-box"><h3>Real · el saco</h3><p>Saco de yute con código y QR propio, calidad calificada (A, B o C) y humedad máxima de 7 %.</p></div>
+        <div class="plan-box plan-osc"><h3>Aumentado · la historia</h3><p>Trazabilidad verificable, documentos para la UE, portal del comprador y la historia del productor.</p></div>
+      </div>
+      <h3 class="h3">Rol en el portafolio</h3>
+      <div class="tabla"><table><thead><tr><th>Línea</th><th>Rol</th><th>Cliente</th></tr></thead><tbody>
+        <tr><td><b>Huella de Cacao Microlote</b> (una sola finca)</td><td>Imagen y máximo margen, en cantidades limitadas</td><td>Chocolateros premium</td></tr>
+        <tr><td><b>Huella de Cacao</b> (fino de aroma A y B)</td><td>Línea insignia: volumen premium</td><td>Importadores especializados</td></tr>
+        <tr><td><b>CCN-51 sin marca</b></td><td>Volumen y flujo de caja; no usa la marca para no confundir el posicionamiento</td><td>Industria</td></tr>
+      </tbody></table></div>
+      <div class="row" style="margin-top:12px"><button class="btn ghost" type="button" data-irv="lotes">Ver los lotes y su calidad</button></div>
+    </div>
+
+    <div class="card plan-sec" id="plan-4">
+      <h2><span class="plan-n" data-n="4">4</span>Precio y arquitectura</h2>
+      <p class="plan-idea">El origen comprobado se cobra como una prima, y la calidad se paga.</p>
+      <div class="plan-grid2">
+        <div class="plan-box"><h3>Enfoque</h3><p>Basado en el valor que percibe el comprador (poder comprobar el origen), no solo en el costo.</p></div>
+        <div class="plan-box"><h3>Objetivo</h3><p>Capturar una prima sobre el CCN-51 y compartir parte con el productor para asegurar cacao de calidad.</p></div>
+      </div>
+      <h3 class="h3">Arquitectura de venta (FOB Guayaquil, USD por tonelada)</h3>
+      <div id="planFOB"></div>
+      <p class="meta">Huella de Cacao Microlote: precio cerrado por contrato directo con cada chocolatero.</p>
+      <h3 class="h3">Precio de compra al productor (USD por kilo, según calidad)</h3>
+      <div id="planCompra"></div>
+      <div class="row" style="margin-top:12px"><button class="btn ghost" type="button" data-irv="compras">Ver precios y ofertas en la plataforma</button></div>
+    </div>
+
+    <div class="card plan-sec" id="plan-5">
+      <h2><span class="plan-n" data-n="5">5</span>Canales y logística</h2>
+      <p class="plan-idea">Pocos clientes bien elegidos, y cada traspaso escaneado.</p>
+      <div class="plan-grid3">
+        <div class="plan-box"><h3>Cobertura</h3><p><b>Selectiva y directa (B2B):</b> chocolateros e importadores especializados en Europa, EE. UU. y Japón. Contacto en ferias y ruedas de negocio; pedidos por el portal del comprador.</p></div>
+        <div class="plan-box"><h3>Roles</h3><p><b>Productor:</b> cultiva y registra su parcela. <b>Centro de acopio:</b> fermenta y seca. <b>Huella de Cacao:</b> compra, califica, ensaca y exporta. <b>Agente y naviera:</b> documentos y flete. <b>Importador:</b> recibe y confirma.</p></div>
+        <div class="plan-box"><h3>Logística</h3><p>Finca → acopio → bodega Guayaquil → puerto de Guayaquil o Puerto Bolívar → contenedor sellado → puerto de destino. Venta FOB o CIF. Se escanea el QR en cada traspaso.</p></div>
+      </div>
+      <div class="row" style="margin-top:12px"><button class="btn ghost" type="button" data-irv="mapa">Ver mapa de fincas</button><button class="btn ghost" type="button" data-irv="portal-comp">Portal del comprador</button><button class="btn ghost" type="button" data-irv="portal">Portal del productor</button></div>
+    </div>
+
+    <div class="card plan-sec" id="plan-6">
+      <h2><span class="plan-n" data-n="6">6</span>Comunicación integrada y marca</h2>
+      <p class="plan-idea">Idea central: «Escanea el origen».</p>
+      <div class="plan-grid2">
+        <div class="plan-box plan-osc"><h3>Marca</h3><p><b>Nombre:</b> Huella de Cacao. <b>Promesa:</b> «Cada saco cuenta su historia». <b>Símbolo:</b> una huella digital con forma de mazorca. <b>Pilares:</b> transparencia, calidad fina y productor visible.</p></div>
+        <div class="plan-box"><h3>Tono</h3><p>Claro, cercano y verificable: cada afirmación de la marca se puede comprobar escaneando un QR.</p></div>
+      </div>
+      <div class="tabla" style="margin-top:14px"><table><thead><tr><th>Canal</th><th>Rol</th><th>Qué mostramos</th></tr></thead><tbody>
+        <tr><td>Ferias y ruedas de negocio</td><td>Atraer compradores nuevos</td><td>Demo en vivo: escanear un saco</td></tr>
+        <tr><td>Web y LinkedIn</td><td>Dar credibilidad (B2B)</td><td>Historias de fincas y lotes</td></tr>
+        <tr><td>Correo y visita al importador</td><td>Cerrar la venta</td><td>Ficha técnica y muestra con QR</td></tr>
+        <tr><td>Etiqueta del saco</td><td>Probar la promesa al recibir</td><td>QR y código del saco</td></tr>
+        <tr><td>Reuniones y WhatsApp con productores</td><td>Fidelizar proveedores</td><td>Precio del día y a dónde llegó su cacao</td></tr>
+        <tr><td>Empaque del chocolatero (extensión)</td><td>Llegar al consumidor final</td><td>El QR del origen en la barra</td></tr>
+      </tbody></table></div>
+    </div>
+
+    <div class="card plan-sec" id="plan-7">
+      <h2><span class="plan-n" data-n="7">7</span>Presupuesto y cronograma</h2>
+      <p class="plan-idea">Primer año: preparar, probar con un piloto y lanzar.</p>
+      <div class="tabla"><table><thead><tr><th>Partida (año 1)</th><th style="text-align:right">USD</th></tr></thead><tbody id="planPresupuesto"></tbody></table></div>
+      <p class="meta">Estimaciones del grupo para el ejercicio académico; se ajustan con cotizaciones reales.</p>
+      <h3 class="h3">Cronograma</h3>
+      <div class="gantt" role="table" aria-label="Cronograma del primer año por trimestre">
+        <div class="g-cab" role="row"><span role="columnheader">Actividad</span><span role="columnheader">T1</span><span role="columnheader">T2</span><span role="columnheader">T3</span><span role="columnheader">T4</span></div>
+        <div class="g-fila" role="row"><span role="cell">Plataforma en servidor y anclaje en blockchain</span><i style="grid-column:2/4" role="cell" aria-label="Trimestres 1 y 2"></i></div>
+        <div class="g-fila" role="row"><span role="cell">Registro de fincas con GPS y capacitación</span><i style="grid-column:2/4" role="cell" aria-label="Trimestres 1 y 2"></i></div>
+        <div class="g-fila" role="row"><span role="cell">Piloto: 3 lotes con 2 compradores y muestras</span><i style="grid-column:3/4" role="cell" aria-label="Trimestre 2"></i></div>
+        <div class="g-fila" role="row"><span role="cell">Lanzamiento: feria, campaña B2B y portal del comprador</span><i style="grid-column:4/5" role="cell" aria-label="Trimestre 3"></i></div>
+        <div class="g-fila" role="row"><span role="cell">Escala: más fincas, microlotes y revisión de KPIs</span><i style="grid-column:5/6" role="cell" aria-label="Trimestre 4"></i></div>
+      </div>
+    </div>
+
+    <div class="card plan-sec" id="plan-8">
+      <h2><span class="plan-n" data-n="8">8</span>KPIs, riesgos y ajustes</h2>
+      <p class="plan-idea">Lo que medimos, lo que puede fallar y cómo reaccionamos.</p>
+      <h3 class="h3">Indicadores (la columna «Hoy» se calcula en vivo con los lotes de la plataforma)</h3>
+      <div class="tabla"><table><thead><tr><th>Indicador</th><th>Meta año 1</th><th>Hoy</th></tr></thead><tbody id="planKPI"></tbody></table></div>
+      <h3 class="h3">Riesgos y ajustes</h3>
+      <div class="tabla"><table><thead><tr><th>Riesgo</th><th>Nivel</th><th>Ajuste previsto</th></tr></thead><tbody>
+        <tr><td>Precio de bolsa sube o cae con fuerza</td><td><span class="grado gC">Alto</span></td><td>Contratos con diferencial sobre bolsa; revisar el precio del día cada semana</td></tr>
+        <tr><td>La plataforma sigue siendo un prototipo</td><td><span class="grado gC">Alto</span></td><td>Servidor y anclaje en blockchain antes del lanzamiento (T1 y T2)</td></tr>
+        <tr><td>Pocos productores usan el portal</td><td><span class="grado gB">Medio</span></td><td>El centro de acopio registra por ellos; capacitación y pago más rápido a quien lo usa</td></tr>
+        <tr><td>Lote rechazado por calidad o humedad</td><td><span class="grado gB">Medio</span></td><td>Alerta si la humedad pasa de 7 % antes de embarcar; descuento para calidad C</td></tr>
+        <tr><td>El importador deduce el margen</td><td><span class="grado gA">Bajo</span></td><td>Precio al productor cifrado por rol (ya en la plataforma)</td></tr>
+        <tr><td>Clima y plagas reducen el volumen</td><td><span class="grado gB">Medio</span></td><td>Fincas en varias provincias y asistencia técnica</td></tr>
+      </tbody></table></div>
+    </div>
+  </section>
+
   <!-- COMO -->
   <section id="v-como" class="hidden">
     <div class="card">
@@ -598,6 +769,7 @@ function ir(v){
   document.querySelectorAll("#nav button, #navProd button").forEach(b=>b.setAttribute("aria-pressed", b.dataset.v===v));
   document.querySelectorAll("main > section").forEach(s=>s.classList.toggle("hidden", s.id!=="v-"+v));
   if(v==="mapa") pintarMapa();
+  if(v==="plan") pintarPlan();
   if(v==="compras"){ pintarCompras(); pintarPedidosEmpresa(); }
   if(v==="portal-comp") opcionesCompradores();
   if(v.startsWith("c-")) pintarComprador(v);
@@ -1483,6 +1655,47 @@ function sembrarPedidos(){
   const {precioT, grado} = fobPara(l);
   db.pedidos = [{id:"PED-2026-001", comp:"Chocolatería de Zúrich (ejemplo)", lote:"HDC-EC-2026-009", kg:kgDisponible(l), grado, precioT, incoterm:"CIF", puerto:"Rotterdam", embarque:fechaMas(hoy(),25), muestra:true, estado:"Pendiente", fecha:hoy()}];
 }
+
+
+// ---------- Plan de lanzamiento: datos en vivo ----------
+const PRESUPUESTO = [
+  ["Plataforma en servidor y anclaje en blockchain", 18000],
+  ["Etiquetas QR, impresoras y celulares para acopio", 6000],
+  ["Dos ferias internacionales y ruedas de negocio", 24000],
+  ["Marketing digital B2B (web, LinkedIn, contenido de fincas)", 9000],
+  ["Muestras y envíos a compradores", 5000],
+  ["Capacitación a productores y técnicos de campo", 7000],
+  ["Apoyo a certificaciones (orgánica, comercio justo)", 8000]
+];
+const pct = (a,b) => b ? Math.round(a/b*100) : 0;
+function pintarPlan(){
+  $("planFOB").innerHTML = tablaFOB(false);
+  $("planCompra").innerHTML = tablaPrecios(false);
+  const sub = PRESUPUESTO.reduce((s,x)=>s+x[1],0), cont = Math.round(sub*0.1);
+  $("planPresupuesto").innerHTML = PRESUPUESTO.map(([n,v])=>`<tr><td>${esc(n)}</td><td style="text-align:right">${v.toLocaleString("es-EC")}</td></tr>`).join("")
+    + `<tr><td>Contingencia (10 %)</td><td style="text-align:right">${cont.toLocaleString("es-EC")}</td></tr>`
+    + `<tr><td><b>Total año 1</b></td><td style="text-align:right"><b>${(sub+cont).toLocaleString("es-EC")}</b></td></tr>`;
+  const ls = Object.values(db.lotes), ps = Object.values(productores());
+  const qs = ls.map(calificar).filter(Boolean), llegadas = ls.map(l=>l.cadena.find(b=>b.etapa==="llegada")).filter(Boolean);
+  const fob = preciosFOB().items, nac = fob.find(x=>x.variedad==="Nacional fino de aroma"), ccn = fob.find(x=>x.variedad==="CCN-51");
+  const ofs = db.ofertas||[], peds = db.pedidos||[];
+  const compradoresActivos = new Set([...Object.values(compradores()).filter(c=>c.lotes.length).map(c=>c.nombre), ...peds.filter(p=>p.estado!=="Rechazado").map(p=>p.comp)]).size;
+  const filas = [
+    ["Lotes registrados en la cadena con QR", "100 %", pct(ls.filter(l=>l.cadena.length).length, ls.length), 100, "%"],
+    ["Fincas geolocalizadas (norma UE)", "100 %", pct(ps.filter(p=>parseCoord(p.coord)).length, ps.length), 100, "%"],
+    ["Lotes con calidad A", "60 % o más", pct(qs.filter(q=>q.grado==="A").length, qs.length), 60, "%"],
+    ["Prima FOB del fino de aroma A sobre CCN-51 A", "12 % o más", nac&&ccn ? Math.round((nac.A/ccn.A-1)*100) : 0, 12, "%"],
+    ["Recepciones conformes, sin observaciones", "95 % o más", pct(llegadas.filter(b=>/^Conforme/.test(b.datos.estado||"")).length, llegadas.length), 95, "%"],
+    ["Compradores con pedidos o embarques", "5 o más", compradoresActivos, 5, ""],
+    ["Ofertas de productores aceptadas", "80 % o más", ofs.some(o=>o.estado!=="Pendiente") ? pct(ofs.filter(o=>o.estado==="Aceptada").length, ofs.filter(o=>o.estado!=="Pendiente").length) : null, 80, "%"]
+  ];
+  $("planKPI").innerHTML = filas.map(([n,meta,hoy,obj,u])=>{
+    if(hoy===null) return `<tr><td>${esc(n)}</td><td>${esc(meta)}</td><td><span class="meta">sin datos aún</span></td></tr>`;
+    const ok = hoy >= obj;
+    return `<tr><td>${esc(n)}</td><td>${esc(meta)}</td><td><span class="${ok?"kpi-ok":"kpi-no"}">${hoy}${u} · ${ok?"cumple":"bajo la meta"}</span></td></tr>`;
+  }).join("");
+}
+$("v-plan").addEventListener("click", e=>{ const v = e.target.dataset.irv; if(v){ ir(v); window.scrollTo(0,0); } });
 
 // ---------- Modo público: abierto desde un QR ----------
 async function abrirDesdeQR(){
