@@ -60,4 +60,9 @@ y escribir esa dirección en el campo "Dirección pública" antes de generar el 
   productor (clave de productor): precio del día y cómo subir su calidad, vender cacao con precio
   estimado, mis cultivos (parcelas con GPS y labores) y mis ventas. Todo vive en el navegador
   (prototipo); en producción iría en un servidor con usuarios por finca.
+- 2026-12-05 — Portal del comprador (clave `COMPRA-2026`): lotes disponibles en bodega con
+  calidad y precio FOB por tonelada, pedidos (FOB Guayaquil o CIF, con muestra opcional), mis
+  embarques con contenedor, DAE y documentos (incluida la declaración de geolocalización UE) y
+  confirmación de recepción que agrega el último bloque de la cadena. La empresa publica precios
+  FOB y confirma pedidos (asigna contrato CTR-año-nº).
 - Los nombres del lote de ejemplo son ficticios.

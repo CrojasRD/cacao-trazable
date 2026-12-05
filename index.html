@@ -128,6 +128,7 @@ a{color:var(--cacao-2)}
 #vVentas td,#vVentas th{white-space:nowrap}
 #mapa{height:460px;border-radius:12px;border:1px solid var(--line);z-index:0}
 @media (max-width:560px){#mapa{height:360px}}
+.pedido{border-top:1px dashed var(--line);margin-top:12px;padding-top:4px}
 footer{color:var(--muted);font-size:12px;text-align:center;padding:20px 16px}
 @media (prefers-reduced-motion:no-preference){.blk{animation:in .35s ease both}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
 @media print{nav,.noprint{display:none!important}body{background:#fff}}
@@ -150,6 +151,13 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:20px 16px}
       <button data-v="compras" aria-pressed="false">Precios y ofertas</button>
       <button data-v="como" aria-pressed="false">¿Cómo funciona?</button>
       <button data-v="portal" aria-pressed="false">Portal del productor</button>
+      <button data-v="portal-comp" aria-pressed="false">Portal del comprador</button>
+    </nav>
+    <nav class="noprint hidden" id="navComp">
+      <button data-v="c-lotes" aria-pressed="false">Lotes disponibles</button>
+      <button data-v="c-pedidos" aria-pressed="false">Mis pedidos</button>
+      <button data-v="c-embarques" aria-pressed="false">Mis embarques</button>
+      <button data-v="salir" aria-pressed="false">Salir</button>
     </nav>
     <nav class="noprint hidden" id="navProd">
       <button data-v="p-precio" aria-pressed="false">Precio del día</button>
@@ -186,6 +194,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:20px 16px}
       <div class="grid" style="margin-top:12px">
         <div><label for="kProd">Clave del productor</label><input id="kProd" autocomplete="off"></div>
         <div><label for="kCtrl">Clave de entidades de control</label><input id="kCtrl" autocomplete="off"></div>
+        <div><label for="kCom">Clave de compradores (portal)</label><input id="kCom" autocomplete="off"></div>
       </div>
       <div class="row" style="margin-top:12px"><button class="btn ghost" id="btnClaves" type="button">Guardar claves</button><span class="chip" id="kMsg"></span></div>
     </div>
@@ -298,6 +307,17 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:20px 16px}
       <p class="sub" style="margin-top:-6px">Al aceptar una oferta se cierra la venta, se asigna la guía de compra y se abre el lote en la cadena.</p>
       <div class="lotes" id="ofertasLista"></div>
     </div>
+    <div class="card">
+      <h2>Precios FOB de venta</h2>
+      <p class="sub" style="margin-top:-6px">Precio de venta al exterior por tonelada, según variedad y calidad. Los compradores lo ven en su portal.</p>
+      <div id="fobEdit"></div>
+      <div class="row" style="margin-top:10px"><button class="btn" id="btnFOB" type="button">Publicar precios FOB</button><span class="chip" id="fobMsg"></span></div>
+    </div>
+    <div class="card">
+      <h2>Pedidos de compradores</h2>
+      <p class="sub" style="margin-top:-6px">Al confirmar un pedido se asigna el número de contrato y el lote queda reservado para ese comprador.</p>
+      <div class="lotes" id="pedidosLista"></div>
+    </div>
   </section>
 
   <!-- PORTAL DEL PRODUCTOR -->
@@ -363,6 +383,29 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:20px 16px}
     <div class="card"><h2>Mis ventas</h2><div class="tabla" id="vVentas"></div></div>
   </section>
 
+  <!-- PORTAL DEL COMPRADOR -->
+  <section id="v-portal-comp" class="hidden">
+    <div class="card" style="max-width:560px">
+      <h2>Portal del comprador</h2>
+      <p class="sub" style="margin-top:-6px">Para importadores y chocolateros en el exterior: lotes disponibles, pedidos, embarques y documentos.</p>
+      <div style="margin-top:12px"><label for="cSel">Tu empresa</label><select id="cSel"></select></div>
+      <div style="margin-top:12px"><label for="cClave">Clave del comprador</label><input id="cClave" type="password" autocomplete="off"></div>
+      <div class="row" style="margin-top:14px"><button class="btn" id="btnEntrarComp" type="button">Entrar</button><span class="meta" id="cMsgIn"></span></div>
+      <p class="meta" style="margin-top:12px">Demostración: todos los compradores entran con la clave del comprador configurada en la pestaña Lotes.</p>
+    </div>
+  </section>
+  <section id="v-c-lotes" class="hidden">
+    <div class="card"><h2>Precios FOB de hoy</h2><div id="cpFOB"></div></div>
+    <div class="card"><h2>Lotes disponibles en bodega</h2><p class="sub" style="margin-top:-6px">Cacao ya comprado, seco y calificado, listo para embarcar. Cada lote tiene su trazabilidad verificable.</p><div class="lotes" id="cpDisponibles"></div></div>
+    <div class="card"><h2>Próximamente</h2><p class="sub" style="margin-top:-6px">Lotes que todavía están en origen.</p><div class="lotes" id="cpOrigen"></div></div>
+  </section>
+  <section id="v-c-pedidos" class="hidden">
+    <div class="card"><h2>Mis pedidos</h2><div class="lotes" id="cpPedidos"></div></div>
+  </section>
+  <section id="v-c-embarques" class="hidden">
+    <div class="card"><h2>Mis embarques</h2><div id="cpEmbarques"></div></div>
+  </section>
+
   <!-- COMO -->
   <section id="v-como" class="hidden">
     <div class="card">
@@ -371,7 +414,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:20px 16px}
       <p><b>2. Los bloques se encadenan.</b> Cada bloque guarda la huella (hash SHA-256) del bloque anterior y calcula la suya. Si alguien cambia un dato, por ejemplo el origen o los kilos, la huella deja de coincidir y la cadena aparece como <i>alterada</i>.</p>
       <p><b>3. El QR lleva la cadena.</b> El código QR contiene el lote completo comprimido. Quien lo escanea (comprador, importador, consumidor) ve el recorrido y la verificación, sin necesitar cuenta ni servidor.</p>
       <p><b>4. Cada actor ve lo que necesita.</b> Al escanear el QR de un saco se elige quién verifica: el <i>comprador o importador</i> ve origen, calidad y ruta; la <i>entidad de control</i> (Agrocalidad, SENAE, autoridades de la UE) ve verificaciones automáticas de integridad, fechas, geolocalización, humedad, balance de kilos y documentos; el <i>productor</i> ve a quién vendió, a qué precio y a dónde llegó su cacao. Estas dos últimas vistas piden clave, porque el precio pagado viaja cifrado en el QR.</p>
-      <p><b>5. Calidad, mapa y productores.</b> Cada lote recibe una calificación A, B o C con un puntaje de 100 (prueba de corte, humedad, fermentación, geolocalización y certificación). El mapa muestra las fincas proveedoras con su calidad. En el portal del productor, cada finca ve el precio del día, ofrece sus lotes, lleva el registro de sus parcelas y labores, y consulta sus ventas.</p>
+      <p><b>5. Calidad, mapa y productores.</b> Cada lote recibe una calificación A, B o C con un puntaje de 100 (prueba de corte, humedad, fermentación, geolocalización y certificación). El mapa muestra las fincas proveedoras con su calidad. En el portal del productor, cada finca ve el precio del día, ofrece sus lotes, lleva el registro de sus parcelas y labores, y consulta sus ventas. En el portal del comprador, el importador ve los lotes disponibles con su precio FOB, hace pedidos, sigue sus embarques con sus documentos y confirma la recepción, que cierra la cadena.</p>
       <p><b>6. Alcance.</b> Esta es una demostración académica: la cadena se verifica, pero los datos viven en el navegador de quien los registra. En producción se publicarían las huellas en una blockchain pública (por ejemplo Polygon o Ethereum) o en una red permisionada (Hyperledger Fabric) para que nadie pueda reescribirlas.</p>
     </div>
   </section>
@@ -474,7 +517,7 @@ function sha256js(bytes){
 // El precio pagado al productor no va en claro: se sella con una huella con sal (ph) y viaja
 // cifrado con AES-GCM, una copia con la clave del productor y otra con la de control.
 const PRIVADOS = {compra:["precio"]};
-const CLAVES_DEF = {productor:"FINCA-2026", control:"CONTROL-2026"};
+const CLAVES_DEF = {productor:"FINCA-2026", control:"CONTROL-2026", comprador:"COMPRA-2026"};
 let claves = {...CLAVES_DEF};
 try{ Object.assign(claves, JSON.parse(localStorage.getItem("cacao-claves"))||{}); }catch(e){}
 const ROL_CLAVE = {productor:"p", control:"c"};
@@ -543,7 +586,9 @@ function ir(v){
   document.querySelectorAll("#nav button, #navProd button").forEach(b=>b.setAttribute("aria-pressed", b.dataset.v===v));
   document.querySelectorAll("main > section").forEach(s=>s.classList.toggle("hidden", s.id!=="v-"+v));
   if(v==="mapa") pintarMapa();
-  if(v==="compras") pintarCompras();
+  if(v==="compras"){ pintarCompras(); pintarPedidosEmpresa(); }
+  if(v==="portal-comp") opcionesCompradores();
+  if(v.startsWith("c-")) pintarComprador(v);
   if(v==="portal") opcionesProductores();
   if(v.startsWith("p-")) pintarPortal(v);
   if(v==="lotes") pintarLotes();
@@ -656,12 +701,12 @@ async function cargarEjemplos(){
 }
 
 // ---------- Claves de acceso ----------
-$("kProd").value = claves.productor; $("kCtrl").value = claves.control;
+$("kProd").value = claves.productor; $("kCtrl").value = claves.control; $("kCom").value = claves.comprador;
 $("btnClaves").onclick = ()=>{
-  const kp=$("kProd").value.trim(), kc=$("kCtrl").value.trim();
-  if(kp.length<6 || kc.length<6) return $("kMsg").textContent="Usa al menos 6 caracteres";
-  if(kp===kc) return $("kMsg").textContent="Las dos claves deben ser distintas";
-  claves = {productor:kp, control:kc};
+  const kp=$("kProd").value.trim(), kc=$("kCtrl").value.trim(), km=$("kCom").value.trim();
+  if(kp.length<6 || kc.length<6 || km.length<6) return $("kMsg").textContent="Usa al menos 6 caracteres";
+  if(new Set([kp,kc,km]).size<3) return $("kMsg").textContent="Las tres claves deben ser distintas";
+  claves = {productor:kp, control:kc, comprador:km};
   try{ localStorage.setItem("cacao-claves", JSON.stringify(claves)); }catch(e){}
   $("kMsg").textContent="Guardadas: se usarán en los próximos lotes";
 };
@@ -1080,7 +1125,7 @@ const ESTADO_CLASE = {Pendiente:"gB", Aceptada:"gA", Rechazada:"gC"};
 function filaOferta(o, conAcciones){
   return `<div class="lote"><div><b>${esc(o.id)}</b> <span class="grado ${ESTADO_CLASE[o.estado]||"gN"}">${esc(o.estado)}</span>
     <div class="sub" style="font-size:13px">${esc(o.finca)} (${esc(o.prod)}) · ${esc(o.variedad)} · ${o.kg} kg · humedad ${o.hum??"—"} % · corte ${o.corte??"—"} % · entrega ${esc(o.entrega)}</div>
-    <div class="sub" style="font-size:13px">Calidad estimada ${esc(o.grado)} · ${usd(o.precioKg)} USD/kg · total estimado <b>${usd(o.kg*o.precioKg)} USD</b>${o.codCompra?` · Guía ${esc(o.codCompra)} · Lote ${esc(o.lote)}`:""}</div></div>
+    <div class="sub" style="font-size:13px">Calidad estimada ${esc(o.grado)} · ${usd(o.precioKg)} USD/kg · total estimado <strong>${usd(o.kg*o.precioKg)} USD</strong>${o.codCompra?` · Guía ${esc(o.codCompra)} · Lote ${esc(o.lote)}`:""}</div></div>
     ${conAcciones && o.estado==="Pendiente" ? `<div class="row"><button class="btn ghost" data-rech="${esc(o.id)}">Rechazar</button><button class="btn" data-acep="${esc(o.id)}">Aceptar y abrir lote</button></div>` : ""}</div>`;
 }
 function siguienteNumero(prefijo, existentes){
@@ -1241,6 +1286,187 @@ $("btnLabor").onclick = ()=>{
   guardar(); $("lNota").value = ""; pintarPortal("p-cultivos");
 };
 
+// ---------- Portal del comprador (importador en el exterior) ----------
+// Precios FOB de venta en USD por tonelada métrica, por variedad y calidad (valores de ejemplo).
+const FOB_DEF = [
+  {variedad:"Nacional fino de aroma", A:4200, B:3950, C:3600},
+  {variedad:"CCN-51", A:3700, B:3500, C:3200}
+];
+function preciosFOB(){ if(!db.preciosFOB) db.preciosFOB = {fecha:hoy(), items:FOB_DEF.map(x=>({...x}))}; return db.preciosFOB; }
+const variedadBase = v => /ccn/i.test(v||"") ? "CCN-51" : "Nacional fino de aroma";
+function fobPara(l){
+  const q = calificar(l), g = q ? q.grado : "B";
+  const it = preciosFOB().items.find(x=>x.variedad===variedadBase(l.variedad)) || preciosFOB().items[0];
+  return {precioT: it[g], grado: g, q};
+}
+function tablaFOB(editable){
+  const pr = preciosFOB();
+  return `<div class="tabla"><table><thead><tr><th>Variedad (USD por tonelada)</th><th>Calidad A · Premium</th><th>Calidad B · Estándar</th><th>Calidad C · Básico</th></tr></thead><tbody>${
+    pr.items.map((it,i)=>`<tr><td><b>${esc(it.variedad)}</b></td>${["A","B","C"].map(g=> editable
+      ? `<td><input type="number" step="10" min="0" data-fi="${i}" data-fg="${g}" value="${it[g]}" aria-label="FOB ${esc(it.variedad)} calidad ${g}" style="max-width:120px"></td>`
+      : `<td><b>${usd(it[g])}</b></td>`).join("")}</tr>`).join("")
+  }</tbody></table></div><p class="meta">Precio FOB puerto de Guayaquil, actualizado el ${esc(pr.fecha)}. Valores de ejemplo.</p>`;
+}
+const datosEtapa = (l, id) => (l.cadena.find(b=>b.etapa===id)||{}).datos || {};
+const kgDisponible = l => num(datosEtapa(l,"transformacion").kg) ?? num(datosEtapa(l,"compra").kg) ?? num(l.kg) ?? 0;
+const ciudad = t => String(t||"").split(",")[0].trim();
+const codPuerto = c => PUERTO_COD[c] || c.normalize("NFD").replace(/[^A-Za-z]/g,"").slice(0,3).toUpperCase() || "XXX";
+
+// Compradores: los importadores que aparecen en las exportaciones, más uno nuevo sin historial
+function compradores(){
+  const m = {};
+  for(const l of Object.values(db.lotes).sort((a,b)=>a.codigo.localeCompare(b.codigo))){
+    const ex = datosEtapa(l, "exportacion"); if(!ex.importador) continue;
+    (m[ex.importador] ||= {nombre:ex.importador, destino:ex.destino||"", lotes:[]}).lotes.push(l);
+  }
+  for(const c of [{nombre:"Chocolatería de Zúrich (ejemplo)", destino:"Zúrich, Suiza"}]) m[c.nombre] ||= {...c, lotes:[]};
+  return m;
+}
+// Lotes en bodega: comprados por MA&CAO y aún sin exportar
+const lotesDisponibles = () => Object.values(db.lotes).filter(l=>l.cadena.some(b=>b.etapa==="compra") && !l.cadena.some(b=>b.etapa==="exportacion")).sort((a,b)=>a.codigo.localeCompare(b.codigo));
+const lotesEnOrigen = () => Object.values(db.lotes).filter(l=>l.cadena.length && !l.cadena.some(b=>b.etapa==="compra")).sort((a,b)=>a.codigo.localeCompare(b.codigo));
+const pedidoActivo = cod => (db.pedidos||[]).find(p=>p.lote===cod && p.estado!=="Rechazado");
+
+let compActual = null;
+const datosComprador = () => compradores()[compActual] || {nombre:compActual, destino:"", lotes:[]};
+function opcionesCompradores(){
+  $("cSel").innerHTML = Object.values(compradores()).map(c=>`<option value="${esc(c.nombre)}">${esc(c.nombre)} · ${esc(c.destino)}</option>`).join("");
+}
+function entrarComprador(nombre){
+  compActual = nombre;
+  try{ sessionStorage.setItem("cacao-comp", nombre); }catch(e){}
+  const c = datosComprador();
+  $("nav").classList.add("hidden"); $("navComp").classList.remove("hidden");
+  document.querySelector("header h1").textContent = "Portal del comprador";
+  document.querySelector("header .sub").textContent = `${c.nombre}${c.destino?" · "+c.destino:""}`;
+  ir("c-lotes");
+}
+function salirComprador(){
+  compActual = null;
+  try{ sessionStorage.removeItem("cacao-comp"); }catch(e){}
+  $("navComp").classList.add("hidden"); $("nav").classList.remove("hidden");
+  document.querySelector("header h1").textContent = "Cacao Trazable";
+  document.querySelector("header .sub").textContent = "Trazabilidad del cacao de la finca al puerto de destino. Cada etapa queda encadenada a la anterior con una huella SHA-256, como en una blockchain.";
+  ir("lotes");
+}
+$("btnEntrarComp").onclick = ()=>{
+  if($("cClave").value !== claves.comprador){ $("cMsgIn").textContent = "Clave incorrecta"; return; }
+  $("cClave").value = ""; $("cMsgIn").textContent = ""; entrarComprador($("cSel").value);
+};
+$("cClave").addEventListener("keydown", e=>{ if(e.key==="Enter") $("btnEntrarComp").click(); });
+$("navComp").addEventListener("click", e=>{ const v = e.target.dataset.v; if(v==="salir") salirComprador(); else if(v) ir(v); });
+
+function tarjetaLote(l, conPedido){
+  const c = datosEtapa(l,"cultivo"), {precioT, q} = fobPara(l), kg = kgDisponible(l), ped = pedidoActivo(l.codigo);
+  const prov = String((l.cadena.find(b=>b.etapa==="cultivo")||{}).lugar||"").split(",").pop().trim();
+  const estado = ped ? `<span class="grado gB">Reservado · ${esc(ped.id)}</span>` : `<span class="grado gA">Disponible</span>`;
+  return `<div class="lote" style="align-items:flex-start"><div style="flex:1;min-width:260px">
+      <b>${esc(l.codigo)}</b> ${estado} ${chipGrado(q)}
+      <div class="sub" style="font-size:14px;margin-top:4px">${esc(l.variedad)} · ${kg} kg · ${esc(c.finca||"—")}, ${esc(prov)}${c.certif?` · ${esc(c.certif)}`:""}</div>
+      <div class="sub" style="font-size:14px">FOB Guayaquil: <strong>${usd(precioT)} USD/t</strong> · total del lote ≈ <strong>${usd(kg/1000*precioT)} USD</strong></div>
+      <div class="sub" style="font-size:13px"><a href="${esc(enlace(l))}" target="_blank" rel="noopener">Ver trazabilidad completa</a>${parseCoord(c.coord)?` · parcela geolocalizada (cumple UE)`:` · <span style="color:var(--bad)">sin geolocalización: no apto para la UE</span>`}</div>
+      ${conPedido && !ped ? `<div class="pedido hidden" data-form="${esc(l.codigo)}">
+        <div class="grid" style="margin-top:12px">
+          <div><label>Incoterm</label><select data-k="incoterm"><option value="FOB Guayaquil">FOB Guayaquil</option><option value="CIF">CIF a mi puerto</option></select></div>
+          <div><label>Puerto de destino</label><input data-k="puerto" value="${esc(ciudad(datosComprador().destino))}"></div>
+          <div><label>Embarque deseado</label><input data-k="embarque" type="date" value="${fechaMas(hoy(),21)}"></div>
+        </div>
+        <label style="display:flex;gap:8px;align-items:center;margin-top:10px;font-size:14px;color:var(--ink)"><input type="checkbox" data-k="muestra" style="width:auto"> Quiero una muestra de 1 kg antes de confirmar</label>
+        <div class="row" style="margin-top:10px"><button class="btn" data-enviar="${esc(l.codigo)}" type="button">Enviar pedido</button></div>
+      </div>` : ""}
+    </div>
+    ${conPedido && !ped ? `<button class="btn" data-pedir="${esc(l.codigo)}" type="button">Pedir este lote</button>` : ""}</div>`;
+}
+const ESTADO_PED = {Pendiente:"gB", Confirmado:"gA", Rechazado:"gC"};
+function filaPedido(p, conAcciones){
+  return `<div class="lote"><div><b>${esc(p.id)}</b> <span class="grado ${ESTADO_PED[p.estado]||"gN"}">${esc(p.estado)}</span>
+    <div class="sub" style="font-size:13px">${esc(p.comp)} · lote ${esc(p.lote)} · ${p.kg} kg · calidad ${esc(p.grado)} · ${esc(p.incoterm)} → ${esc(p.puerto)} · embarque ${esc(p.embarque)}${p.muestra?" · pide muestra":""}</div>
+    <div class="sub" style="font-size:13px">${usd(p.precioT)} USD/t · total FOB <strong>${usd(p.kg/1000*p.precioT)} USD</strong>${p.incoterm==="CIF"?" + flete y seguro a cotizar":""}${p.contrato?` · Contrato ${esc(p.contrato)}`:""}</div></div>
+    ${conAcciones && p.estado==="Pendiente" ? `<div class="row"><button class="btn ghost" data-prech="${esc(p.id)}">Rechazar</button><button class="btn" data-pconf="${esc(p.id)}">Confirmar contrato</button></div>` : ""}</div>`;
+}
+function documentosEmbarque(l){
+  const ex = datosEtapa(l,"exportacion"), c = datosEtapa(l,"cultivo"), sale = !!ex.dex;
+  const docs = [["Factura comercial",sale],["Lista de empaque (sacos)",sale],["Conocimiento de embarque (BL)",!!ex.contenedor],["Declaración aduanera (DAE)",sale],["Certificado de origen",sale],["Certificado fitosanitario (Agrocalidad)",sale],["Declaración de geolocalización UE 2023/1115",!!parseCoord(c.coord)]];
+  return `<ul class="checks" style="margin-top:8px">${docs.map(([d,ok])=>`<li><span class="ic ${ok?"ok":"ko"}" aria-label="${ok?"Emitido":"Falta"}">${ok?"✔":"✖"}</span><div>${esc(d)} <span class="meta">· ${ok?"emitido":"falta"}</span></div></li>`).join("")}</ul>`;
+}
+function pintarComprador(v){
+  const c = datosComprador();
+  if(v==="c-lotes"){
+    $("cpFOB").innerHTML = tablaFOB(false);
+    const ds = lotesDisponibles();
+    $("cpDisponibles").innerHTML = ds.length ? ds.map(l=>tarjetaLote(l,true)).join("") : `<p class="sub">No hay lotes en bodega en este momento.</p>`;
+    const os = lotesEnOrigen();
+    $("cpOrigen").innerHTML = os.length ? os.map(l=>{ const d=datosEtapa(l,"cultivo"); return `<div class="lote"><div><b>${esc(l.codigo)}</b> <span class="chip">${esc(l.variedad)}</span> <span class="chip">${esc(l.kg)} kg estimados</span><div class="sub" style="font-size:13px">${esc(d.finca||"—")} · en ${esc(etapa(l.cadena.at(-1).etapa).nombre.toLowerCase())}</div></div></div>`; }).join("") : `<p class="sub">No hay lotes en origen.</p>`;
+  }
+  if(v==="c-pedidos"){
+    const ps = (db.pedidos||[]).filter(p=>p.comp===c.nombre).slice().reverse();
+    $("cpPedidos").innerHTML = ps.length ? ps.map(p=>filaPedido(p,false)).join("") : `<p class="sub">Aún no tienes pedidos. Elige un lote en «Lotes disponibles».</p>`;
+  }
+  if(v==="c-embarques"){
+    $("cpEmbarques").innerHTML = c.lotes.length ? c.lotes.map(l=>{
+      const ex = datosEtapa(l,"exportacion"), ll = l.cadena.find(b=>b.etapa==="llegada"), bex = l.cadena.find(b=>b.etapa==="exportacion");
+      const eta = ll ? `Llegó el ${esc(ll.fecha)}` : `En tránsito · ETA aprox. ${fechaMas(bex.fecha, 27)}`;
+      return `<div class="card" style="margin:0 0 14px;background:var(--bg)">
+        <div class="row" style="justify-content:space-between"><h3 style="margin:0;font-size:18px">${esc(l.codigo)} · ${esc(l.variedad)}</h3>${chipGrado(calificar(l))}</div>
+        ${kv([["Contenedor",esc(ex.contenedor)],["Precinto",esc(ex.precinto)],["DAE",esc(ex.dex)],["Sacos",esc(ex.sacos)],["Kg embarcados",ex.kg&&esc(ex.kg)+" kg"],["Salida",`${esc(bex.fecha)} · Puerto de ${esc(ex.puerto)}`],["Estado",eta],["Recepción",ll?`${esc(ll.datos.codRec||"")} · ${esc(ll.datos.kg)} kg · ${esc(ll.datos.estado)}`:"pendiente"]])}
+        <h3 class="h3">Documentos del embarque</h3>${documentosEmbarque(l)}
+        <div class="row" style="margin-top:12px"><a class="btn ghost" href="${esc(enlace(l))}" target="_blank" rel="noopener" style="text-decoration:none">Ver trazabilidad completa</a></div>
+        ${ll ? "" : `<h3 class="h3">Confirmar recepción</h3><div class="grid">
+          <div><label>Kg recibidos</label><input type="number" data-rkg="${esc(l.codigo)}" value="${esc(ex.kg||"")}"></div>
+          <div><label>Estado de la carga</label><select data-rest="${esc(l.codigo)}"><option>Conforme, sin humedad</option><option>Con observaciones: sacos dañados</option><option>Con observaciones: humedad o moho</option></select></div>
+        </div><div class="row" style="margin-top:10px"><button class="btn" data-recibir="${esc(l.codigo)}" type="button">Confirmar recepción y cerrar la cadena</button></div>`}
+      </div>`;
+    }).join("") : `<p class="sub">Aún no tienes embarques. Cuando MA&amp;CAO exporte un lote a tu nombre aparecerá aquí.</p>`;
+  }
+}
+$("cpDisponibles").addEventListener("click", e=>{
+  const cod = e.target.dataset.pedir;
+  if(cod){ document.querySelector(`[data-form="${CSS.escape(cod)}"]`)?.classList.toggle("hidden"); return; }
+  const env = e.target.dataset.enviar; if(!env) return;
+  const f = document.querySelector(`[data-form="${CSS.escape(env)}"]`), val = k => f.querySelector(`[data-k="${k}"]`);
+  const l = db.lotes[env], {precioT, grado} = fobPara(l);
+  db.pedidos ||= [];
+  const id = siguienteNumero("PED-2026-", db.pedidos.map(p=>p.id));
+  db.pedidos.push({id, comp:compActual, lote:env, kg:kgDisponible(l), grado, precioT, incoterm:val("incoterm").value, puerto:val("puerto").value.trim(), embarque:val("embarque").value, muestra:val("muestra").checked, estado:"Pendiente", fecha:hoy()});
+  guardar(); ir("c-pedidos");
+});
+$("cpEmbarques").addEventListener("click", async e=>{
+  const cod = e.target.dataset.recibir; if(!cod) return;
+  e.target.disabled = true;
+  const l = db.lotes[cod], ex = datosEtapa(l,"exportacion"), c = datosComprador();
+  const kg = document.querySelector(`[data-rkg="${CSS.escape(cod)}"]`).value, est = document.querySelector(`[data-rest="${CSS.escape(cod)}"]`).value;
+  const p = ciudad(ex.destino), recs = Object.values(db.lotes).map(x=>datosEtapa(x,"llegada").codRec);
+  const codRec = siguienteNumero(`REC-${codPuerto(p)}-2026-0`, recs);
+  await agregarBloque(l, {etapa:"llegada", fecha:hoy(), actor:c.nombre, doc:"", lugar:ex.destino||"", datos:{codRec, puerto:p, estado:est, kg:String(kg)}, obs:"Recepción confirmada por el comprador desde su portal"});
+  guardar(); pintarComprador("c-embarques");
+});
+
+// Lado de la empresa: precios FOB y pedidos
+function pintarPedidosEmpresa(){
+  $("fobEdit").innerHTML = tablaFOB(true);
+  const ps = (db.pedidos||[]).slice().reverse();
+  $("pedidosLista").innerHTML = ps.length ? ps.map(p=>filaPedido(p,true)).join("") : `<p class="sub">Aún no hay pedidos de compradores.</p>`;
+}
+$("btnFOB").onclick = ()=>{
+  const pr = preciosFOB();
+  document.querySelectorAll("#fobEdit input[data-fi]").forEach(i=>{ const v = num(i.value); if(v!=null && v>0) pr.items[+i.dataset.fi][i.dataset.fg] = v; });
+  pr.fecha = hoy(); guardar(); $("fobMsg").textContent = "Precios FOB publicados para los compradores"; pintarPedidosEmpresa();
+};
+$("pedidosLista").addEventListener("click", e=>{
+  const a = e.target.dataset.pconf, r = e.target.dataset.prech;
+  const p = (db.pedidos||[]).find(x=>x.id===(a||r)); if(!p) return;
+  if(a){ p.estado = "Confirmado"; p.contrato = siguienteNumero("CTR-2026-", db.pedidos.map(x=>x.contrato)); }
+  if(r) p.estado = "Rechazado";
+  guardar(); pintarPedidosEmpresa();
+});
+function sembrarPedidos(){
+  if(db.pedidosSeed) return;
+  db.pedidosSeed = true;
+  const l = db.lotes["MAC-EC-2026-009"]; if(!l) return;
+  const {precioT, grado} = fobPara(l);
+  db.pedidos = [{id:"PED-2026-001", comp:"Chocolatería de Zúrich (ejemplo)", lote:"MAC-EC-2026-009", kg:kgDisponible(l), grado, precioT, incoterm:"CIF", puerto:"Rotterdam", embarque:fechaMas(hoy(),25), muestra:true, estado:"Pendiente", fecha:hoy()}];
+}
+
 // ---------- Modo público: abierto desde un QR ----------
 async function abrirDesdeQR(){
   const m = location.hash.match(/^#d=([^&]+)(.*)$/); if(!m) return false;
@@ -1265,9 +1491,9 @@ addEventListener("hashchange", ()=>{ if(location.hash.startsWith("#d=")) locatio
 abrirDesdeQR().then(ok=>{
   if(ok) return;
   cargarEjemplos().then(crearLote014).then(()=>{
-    sembrarOfertas(); guardar();
-    let pc = null; try{ pc = sessionStorage.getItem("cacao-prod"); }catch(e){}
-    if(pc && productores()[pc]) entrarPortal(pc); else pintarLotes();
+    sembrarOfertas(); sembrarPedidos(); guardar();
+    let pc = null, cc = null; try{ pc = sessionStorage.getItem("cacao-prod"); cc = sessionStorage.getItem("cacao-comp"); }catch(e){}
+    if(pc && productores()[pc]) entrarPortal(pc); else if(cc && compradores()[cc]) entrarComprador(cc); else pintarLotes();
   });
 });
 </script>
