@@ -75,4 +75,9 @@ y escribir esa dirección en el campo "Dirección pública" antes de generar el 
   marca, presupuesto y cronograma, KPIs y riesgos). Los precios y los KPIs se leen en vivo de la
   plataforma. Presupuesto del año 1: USD 84.700 (estimaciones del grupo). Se expone con la página,
   sin diapositivas.
+- 2026-12-05 — 6 lotes nuevos en bodega (HDC-EC-2026-015 a 020; total 20 lotes y 20 fincas,
+  con Orellana). El comprador puede hacer pedidos por especificación (variedad, calidad mínima,
+  kilos) sin lote; al confirmar, la plataforma asigna un lote disponible que cumpla. Pedidos de
+  ejemplo para Zúrich, Ámsterdam, Hamburgo y Génova. El mapa muestra zona (Costa/Amazonía y
+  provincia), altitud, superficie, variedad y certificación de cada finca.
 - Los nombres del lote de ejemplo son ficticios.

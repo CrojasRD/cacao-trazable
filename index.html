@@ -446,6 +446,21 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:20px 16px}
     <div class="card"><h2>Próximamente</h2><p class="sub" style="margin-top:-6px">Lotes que todavía están en origen.</p><div class="lotes" id="cpOrigen"></div></div>
   </section>
   <section id="v-c-pedidos" class="hidden">
+    <div class="card">
+      <h2>Nuevo pedido</h2>
+      <p class="sub" style="margin-top:-6px">Pida por especificación aunque aún no haya un lote en bodega: Huella de Cacao confirma el contrato y le asigna un lote que cumpla.</p>
+      <div class="grid" style="margin-top:12px">
+        <div><label for="npVariedad">Variedad</label><select id="npVariedad"></select></div>
+        <div><label for="npGrado">Calidad mínima</label><select id="npGrado"><option value="A">A · Premium</option><option value="B">B · Estándar</option><option value="C">C · Básico</option></select></div>
+        <div><label for="npKg">Kilos</label><input id="npKg" type="number" min="100" step="100" placeholder="2000"></div>
+        <div><label for="npInco">Incoterm</label><select id="npInco"><option value="FOB Guayaquil">FOB Guayaquil</option><option value="CIF">CIF a mi puerto</option></select></div>
+        <div><label for="npPuerto">Puerto de destino</label><input id="npPuerto"></div>
+        <div><label for="npEmbarque">Embarque deseado</label><input id="npEmbarque" type="date"></div>
+      </div>
+      <label style="display:flex;gap:8px;align-items:center;margin-top:10px;font-size:14px"><input type="checkbox" id="npMuestra" style="width:auto"> Quiero una muestra de 1 kg antes de confirmar</label>
+      <p id="npEstimado" style="margin:12px 0 0"></p>
+      <div class="row" style="margin-top:10px"><button class="btn" id="btnNuevoPedido" type="button">Enviar pedido</button><span class="chip" id="npMsg"></span></div>
+    </div>
     <div class="card"><h2>Mis pedidos</h2><div class="lotes" id="cpPedidos"></div></div>
   </section>
   <section id="v-c-embarques" class="hidden">
@@ -841,9 +856,15 @@ const EJEMPLOS = [
   {n:"010", finca:"Finca La Florida", lugar:"Portoviejo, Manabí", coord:"-1.054, -80.454", alt:"40", ha:"5", variedad:"Nacional fino de aroma (Arriba)", baba:1100, certif:"Comercio justo", destino:"Amberes, Bélgica", llega:"Amberes", etapas:5, base:"2026-10-01"},
   {n:"011", finca:"Finca Bellavista", lugar:"Balao, Guayas", coord:"-2.912, -79.812", alt:"20", ha:"15", variedad:"CCN-51", baba:4000, destino:"Houston, Estados Unidos", llega:"Houston", etapas:8, base:"2026-05-25", humedad:"7.6", corte:62, nota:"Grano con moho por secado incompleto"},
   {n:"012", finca:"Finca El Cisne", lugar:"Valencia, Los Ríos", coord:"-0.952, -79.353", alt:"110", ha:"6", variedad:"Nacional fino de aroma", baba:1400, certif:"Orgánico (UE)", destino:"Rotterdam, Países Bajos", llega:"Rotterdam", etapas:2, base:"2026-10-22"},
+  {n:"015", finca:"Finca San Antonio", lugar:"Ventanas, Los Ríos", coord:"-1.447, -79.461", alt:"60", ha:"9", variedad:"Nacional fino de aroma (Arriba)", baba:2400, certif:"Orgánico (UE)", destino:"Hamburgo, Alemania", llega:"Hamburgo", etapas:6, base:"2026-10-20"},
+  {n:"016", finca:"Finca Los Laureles", lugar:"Muisne, Esmeraldas", coord:"0.610, -79.993", alt:"40", ha:"7", variedad:"Nacional fino de aroma", baba:1700, certif:"Comercio justo", destino:"Amberes, Bélgica", llega:"Amberes", etapas:6, base:"2026-10-28"},
+  {n:"017", finca:"Finca La Victoria", lugar:"Pasaje, El Oro", coord:"-3.330, -79.807", alt:"30", ha:"11", variedad:"CCN-51", baba:3200, destino:"Houston, Estados Unidos", llega:"Houston", etapas:6, base:"2026-10-15"},
+  {n:"018", finca:"Finca Yasuní Verde", lugar:"Joya de los Sachas, Orellana", coord:"-0.298, -76.866", alt:"270", ha:"5", variedad:"Nacional fino de aroma (amazónico)", baba:1000, certif:"Orgánico; sistema chakra", destino:"Tokio, Japón", llega:"Yokohama", etapas:5, base:"2026-11-05"},
+  {n:"019", finca:"Finca El Mirador", lugar:"Chone, Manabí", coord:"-0.698, -80.094", alt:"70", ha:"8", variedad:"Nacional fino de aroma (Arriba)", baba:1900, destino:"Rotterdam, Países Bajos", llega:"Rotterdam", etapas:6, base:"2026-11-01", humedad:"7.4"},
+  {n:"020", finca:"Finca Santa Lucía", lugar:"Naranjal, Guayas", coord:"-2.700, -79.640", alt:"25", ha:"6", variedad:"Nacional fino de aroma", baba:1500, certif:"Rainforest Alliance", destino:"Ámsterdam, Países Bajos", llega:"Ámsterdam", etapas:6, base:"2026-10-25"},
   {n:"013", finca:"Finca Primavera", lugar:"Pichincha, Manabí", coord:"-1.040, -79.817", alt:"95", ha:"7", variedad:"Nacional fino de aroma", baba:1300, destino:"Rotterdam, Países Bajos", llega:"Rotterdam", etapas:8, base:"2026-06-15", fechaMal:true}
 ];
-const PROV = {"Los Ríos":"LR","Guayas":"GY","Manabí":"MN","Esmeraldas":"ES","El Oro":"EO","Napo":"NA","Sucumbíos":"SU"};
+const PROV = {"Los Ríos":"LR","Guayas":"GY","Manabí":"MN","Esmeraldas":"ES","El Oro":"EO","Napo":"NA","Sucumbíos":"SU","Orellana":"OR"};
 const PUERTO_COD = {"Ámsterdam":"AMS","Amberes":"ANR","Nueva York":"NYC","Hamburgo":"HAM","Barcelona":"BCN","Yokohama":"YOK","Génova":"GOA","Houston":"HOU","Rotterdam":"RTM"};
 const fechaMas = (base, dias) => { const t=new Date(base+"T12:00:00Z"); t.setUTCDate(t.getUTCDate()+dias); return t.toISOString().slice(0,10); };
 async function crearEjemplo(e){
@@ -875,13 +896,13 @@ async function crearEjemplo(e){
   ].slice(0, e.etapas);
   for(const [et,fecha,actor,lugar,datos,obs] of pasos) await agregarBloque(l,{etapa:et,fecha,actor,doc:"",lugar,datos,obs});
 }
-const VERSION_EJEMPLOS = 6;
+const VERSION_EJEMPLOS = 7;
 // Lotes con el prefijo de la versión anterior de la marca (antes de Huella de Cacao)
 const PREFIJO_VIEJO = "MA" + "C-EC-2026-";
 async function cargarEjemplos(){
   for(const c of Object.keys(db.lotes)) if(c.startsWith(PREFIJO_VIEJO)) delete db.lotes[c];
   if(db.ejemplosVer !== VERSION_EJEMPLOS){
-    for(let k=1;k<=15;k++) delete db.lotes["HDC-EC-2026-"+String(k).padStart(3,"0")];
+    for(let k=1;k<=25;k++) delete db.lotes["HDC-EC-2026-"+String(k).padStart(3,"0")];
     db.ofertas = []; db.pedidos = []; db.ofertasSeed = false; db.pedidosSeed = false;
     db.ejemplosVer = VERSION_EJEMPLOS;
   }
@@ -1222,13 +1243,18 @@ function productores(){
   for(const l of Object.values(db.lotes).sort((a,b)=>a.codigo.localeCompare(b.codigo))){
     const b = l.cadena.find(x=>x.etapa==="cultivo"); if(!b) continue;
     const c = b.datos, cod = c.codProd || ("SIN-CODIGO-" + l.codigo);
-    const p = m[cod] ||= {codigo:cod, finca:c.finca||"—", lugar:b.lugar||"", coord:"", certif:"", hectareas:c.hectareas||"", lotes:[]};
+    const p = m[cod] ||= {codigo:cod, finca:c.finca||"—", lugar:b.lugar||"", coord:"", certif:"", hectareas:c.hectareas||"", altitud:c.altitud||"", variedad:l.variedad, lotes:[]};
     if(!p.coord && c.coord) p.coord = c.coord;
     if(!p.certif && c.certif) p.certif = c.certif;
     p.lotes.push(l);
   }
   return m;
 }
+// Región natural de Ecuador según la provincia
+const REGION = {"Esmeraldas":"Costa","Manabí":"Costa","Los Ríos":"Costa","Guayas":"Costa","El Oro":"Costa","Santa Elena":"Costa","Santo Domingo de los Tsáchilas":"Costa",
+  "Napo":"Amazonía","Sucumbíos":"Amazonía","Orellana":"Amazonía","Pastaza":"Amazonía","Morona Santiago":"Amazonía","Zamora Chinchipe":"Amazonía"};
+const provinciaDe = lugar => String(lugar||"").split(",").pop().trim();
+function zonaDe(p){ const pr = provinciaDe(p.lugar); return `${REGION[pr]||"Sierra"} · ${pr}`; }
 function ultimaCalidad(p){
   for(let i=p.lotes.length-1;i>=0;i--){ const q = calificar(p.lotes[i]); if(q) return {q, lote:p.lotes[i]}; }
   return null;
@@ -1254,7 +1280,7 @@ function pintarMapa(){
       const ll = parseCoord(p.coord), u = ultimaCalidad(p), g = u ? u.q.grado : "N";
       L.circleMarker(ll, {radius:11, color:"#fffdf8", weight:2, fillColor:COLOR_GRADO[g], fillOpacity:.95})
         .addTo(mapaL.capa)
-        .bindPopup(`<b>${esc(p.finca)}</b><br>${esc(p.codigo)} · ${esc(p.lugar)}<br>${u ? `Calidad ${u.q.grado} · ${u.q.nombre} (${u.q.total}/100)<br>Último lote: ${esc(u.lote.codigo)}` : "Sin calificar"}<br>Lotes: ${p.lotes.length} · ${kgVendidos(p)} kg vendidos`);
+        .bindPopup(`<b>${esc(p.finca)}</b> · ${esc(p.codigo)}<br>${esc(p.lugar)}<br><b>Zona:</b> ${esc(zonaDe(p))}<br><b>Altitud:</b> ${p.altitud?esc(p.altitud)+" msnm":"—"} · <b>Superficie:</b> ${p.hectareas?esc(p.hectareas)+" ha":"—"}<br><b>Variedad:</b> ${esc(p.variedad||"—")}<br><b>Certificación:</b> ${esc(p.certif||"ninguna")}<br>${u ? `<b>Calidad ${u.q.grado}</b> · ${u.q.nombre} (${u.q.total}/100) · último lote ${esc(u.lote.codigo)}` : "Sin calificar todavía"}<br>Lotes: ${p.lotes.length} · ${kgVendidos(p)} kg vendidos`);
       pts.push(ll);
       for(const pa of (db.parcelas?.[p.codigo]||[])){
         const lp = parseCoord(pa.coord);
@@ -1273,8 +1299,8 @@ function pintarMapa(){
   $("mapaSin").innerHTML = sin.length
     ? `<div class="status ko">${sin.length} finca(s) sin geolocalizar: ${sin.map(p=>esc(p.finca)+" ("+esc(p.codigo)+")").join(", ")}. Sin coordenadas no se puede exportar a la Unión Europea.</div>`
     : `<div class="status ok">Todas las fincas tienen coordenadas.</div>`;
-  $("mapaTabla").innerHTML = `<table><thead><tr><th>Finca</th><th>Productor</th><th>Ubicación</th><th>Lotes</th><th>Kg vendidos</th><th>Calidad (último lote)</th></tr></thead><tbody>${
-    ps.map(p=>{ const u=ultimaCalidad(p); return `<tr><td>${esc(p.finca)}</td><td>${esc(p.codigo)}</td><td>${p.coord?mapa(p.coord):'<span class="meta">sin coordenadas</span>'}<br><span class="meta">${esc(p.lugar)}</span></td><td>${p.lotes.length}</td><td>${kgVendidos(p)}</td><td>${chipGrado(u&&u.q)}</td></tr>`; }).join("")
+  $("mapaTabla").innerHTML = `<table><thead><tr><th>Finca</th><th>Productor</th><th>Ubicación</th><th>Zona y altitud</th><th>Lotes</th><th>Kg vendidos</th><th>Calidad (último lote)</th></tr></thead><tbody>${
+    ps.map(p=>{ const u=ultimaCalidad(p); return `<tr><td>${esc(p.finca)}</td><td>${esc(p.codigo)}</td><td>${p.coord?mapa(p.coord):'<span class="meta">sin coordenadas</span>'}<br><span class="meta">${esc(p.lugar)}</span></td><td>${esc(zonaDe(p))}<br><span class="meta">${p.altitud?esc(p.altitud)+" msnm":"—"}</span></td><td>${p.lotes.length}</td><td>${kgVendidos(p)}</td><td>${chipGrado(u&&u.q)}</td></tr>`; }).join("")
   }</tbody></table>`;
 }
 
@@ -1569,7 +1595,7 @@ function tarjetaLote(l, conPedido){
 const ESTADO_PED = {Pendiente:"gB", Confirmado:"gA", Rechazado:"gC"};
 function filaPedido(p, conAcciones){
   return `<div class="lote"><div><b>${esc(p.id)}</b> <span class="grado ${ESTADO_PED[p.estado]||"gN"}">${esc(p.estado)}</span>
-    <div class="sub" style="font-size:13px">${esc(p.comp)} · lote ${esc(p.lote)} · ${p.kg} kg · calidad ${esc(p.grado)} · ${esc(p.incoterm)} → ${esc(p.puerto)} · embarque ${esc(p.embarque)}${p.muestra?" · pide muestra":""}</div>
+    <div class="sub" style="font-size:13px">${esc(p.comp)} · ${p.lote ? "lote "+esc(p.lote) : `<b>${esc(p.variedad||"")}, lote por asignar</b>`} · ${p.kg} kg · calidad ${p.lote?"":"mínima "}${esc(p.grado)} · ${esc(p.incoterm)} → ${esc(p.puerto)} · embarque ${esc(p.embarque)}${p.muestra?" · pide muestra":""}</div>
     <div class="sub" style="font-size:13px">${usd(p.precioT)} USD/t · total FOB <strong>${usd(p.kg/1000*p.precioT)} USD</strong>${p.incoterm==="CIF"?" + flete y seguro a cotizar":""}${p.contrato?` · Contrato ${esc(p.contrato)}`:""}</div></div>
     ${conAcciones && p.estado==="Pendiente" ? `<div class="row"><button class="btn ghost" data-prech="${esc(p.id)}">Rechazar</button><button class="btn" data-pconf="${esc(p.id)}">Confirmar contrato</button></div>` : ""}</div>`;
 }
@@ -1589,7 +1615,11 @@ function pintarComprador(v){
   }
   if(v==="c-pedidos"){
     const ps = (db.pedidos||[]).filter(p=>p.comp===c.nombre).slice().reverse();
-    $("cpPedidos").innerHTML = ps.length ? ps.map(p=>filaPedido(p,false)).join("") : `<p class="sub">Aún no tienes pedidos. Elige un lote en «Lotes disponibles».</p>`;
+    $("cpPedidos").innerHTML = ps.length ? ps.map(p=>filaPedido(p,false)).join("") : `<p class="sub">Aún no tienes pedidos. Haz uno arriba o elige un lote en «Lotes disponibles».</p>`;
+    $("npVariedad").innerHTML = preciosFOB().items.map(x=>`<option>${esc(x.variedad)}</option>`).join("");
+    if(!$("npPuerto").value) $("npPuerto").value = ciudad(c.destino);
+    if(!$("npEmbarque").value) $("npEmbarque").value = fechaMas(hoy(), 45);
+    estimarPedido();
   }
   if(v==="c-embarques"){
     $("cpEmbarques").innerHTML = c.lotes.length ? c.lotes.map(l=>{
@@ -1644,16 +1674,29 @@ $("btnFOB").onclick = ()=>{
 $("pedidosLista").addEventListener("click", e=>{
   const a = e.target.dataset.pconf, r = e.target.dataset.prech;
   const p = (db.pedidos||[]).find(x=>x.id===(a||r)); if(!p) return;
-  if(a){ p.estado = "Confirmado"; p.contrato = siguienteNumero("CTR-2026-", db.pedidos.map(x=>x.contrato)); }
+  if(a){
+    p.estado = "Confirmado"; p.contrato = siguienteNumero("CTR-2026-", db.pedidos.map(x=>x.contrato));
+    if(!p.lote){
+      const orden = {A:3, B:2, C:1};
+      const l = lotesDisponibles().find(x=>!pedidoActivo(x.codigo) && variedadBase(x.variedad)===p.variedad && orden[(calificar(x)||{grado:"C"}).grado] >= orden[p.grado]);
+      if(l) p.lote = l.codigo;
+    }
+  }
   if(r) p.estado = "Rechazado";
   guardar(); pintarPedidosEmpresa();
 });
 function sembrarPedidos(){
   if(db.pedidosSeed) return;
   db.pedidosSeed = true;
-  const l = db.lotes["HDC-EC-2026-009"]; if(!l) return;
-  const {precioT, grado} = fobPara(l);
-  db.pedidos = [{id:"PED-2026-001", comp:"Chocolatería de Zúrich (ejemplo)", lote:"HDC-EC-2026-009", kg:kgDisponible(l), grado, precioT, incoterm:"CIF", puerto:"Rotterdam", embarque:fechaMas(hoy(),25), muestra:true, estado:"Pendiente", fecha:hoy()}];
+  const deLote = (id, comp, cod, extra) => { const l = db.lotes[cod]; if(!l) return null; const {precioT, grado} = fobPara(l); return {id, comp, lote:cod, kg:kgDisponible(l), grado, precioT, fecha:hoy(), ...extra}; };
+  const abierto = (id, comp, variedad, grado, kg, extra) => { const it = preciosFOB().items.find(x=>x.variedad===variedad); return {id, comp, lote:null, variedad, grado, kg, precioT:it?it[grado]:0, fecha:hoy(), ...extra}; };
+  db.pedidos = [
+    deLote("PED-2026-001", "Chocolatería de Zúrich (ejemplo)", "HDC-EC-2026-009", {incoterm:"CIF", puerto:"Rotterdam", embarque:fechaMas(hoy(),25), muestra:true, estado:"Pendiente"}),
+    deLote("PED-2026-002", "Importadora de Ámsterdam (ejemplo)", "HDC-EC-2026-015", {incoterm:"FOB Guayaquil", puerto:"Ámsterdam", embarque:fechaMas(hoy(),20), muestra:false, estado:"Confirmado", contrato:"CTR-2026-001"}),
+    abierto("PED-2026-003", "Importadora de Ámsterdam (ejemplo)", "Nacional fino de aroma", "A", 2000, {incoterm:"CIF", puerto:"Ámsterdam", embarque:fechaMas(hoy(),60), muestra:true, estado:"Pendiente"}),
+    deLote("PED-2026-004", "Importadora de Hamburgo (ejemplo)", "HDC-EC-2026-019", {incoterm:"FOB Guayaquil", puerto:"Hamburgo", embarque:fechaMas(hoy(),30), muestra:false, estado:"Pendiente"}),
+    abierto("PED-2026-005", "Importadora de Génova (ejemplo)", "CCN-51", "B", 3000, {incoterm:"FOB Guayaquil", puerto:"Génova", embarque:fechaMas(hoy(),40), muestra:false, estado:"Pendiente"})
+  ].filter(Boolean);
 }
 
 
@@ -1696,6 +1739,25 @@ function pintarPlan(){
   }).join("");
 }
 $("v-plan").addEventListener("click", e=>{ const v = e.target.dataset.irv; if(v){ ir(v); window.scrollTo(0,0); } });
+
+
+// ---------- Nuevo pedido por especificación ----------
+function estimarPedido(){
+  const v = $("npVariedad").value, g = $("npGrado").value, kg = num($("npKg").value);
+  const it = preciosFOB().items.find(x=>x.variedad===v) || preciosFOB().items[0], pt = it[g];
+  const disp = lotesDisponibles().filter(x=>!pedidoActivo(x.codigo) && variedadBase(x.variedad)===v).length;
+  $("npEstimado").innerHTML = `${usd(pt)} USD/t FOB${kg?` · total estimado <strong>${usd(kg/1000*pt)} USD</strong>`:""}<br><span class="meta">${disp} lote(s) de ${esc(v)} disponibles hoy en bodega.</span>`;
+  return {v, g, kg, pt};
+}
+["npVariedad","npGrado","npKg"].forEach(id=>$(id).addEventListener("input", estimarPedido));
+$("btnNuevoPedido").onclick = ()=>{
+  const e = estimarPedido();
+  if(!e.kg || e.kg < 100) return $("npMsg").textContent = "Indica al menos 100 kg";
+  db.pedidos ||= [];
+  const id = siguienteNumero("PED-2026-", db.pedidos.map(p=>p.id));
+  db.pedidos.push({id, comp:compActual, lote:null, variedad:e.v, kg:e.kg, grado:e.g, precioT:e.pt, incoterm:$("npInco").value, puerto:$("npPuerto").value.trim(), embarque:$("npEmbarque").value, muestra:$("npMuestra").checked, estado:"Pendiente", fecha:hoy()});
+  guardar(); $("npKg").value = ""; $("npMuestra").checked = false; $("npMsg").textContent = `Pedido ${id} enviado`; pintarComprador("c-pedidos");
+};
 
 // ---------- Modo público: abierto desde un QR ----------
 async function abrirDesdeQR(){
